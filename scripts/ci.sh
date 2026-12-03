@@ -30,9 +30,6 @@ fail() {
 for dir in home home/pc admin; do
   has_script "$dir" test || continue
   log "$dir 单元测试"
-  if has_script "$dir" typecheck; then
-    ( cd "$ROOT/$dir" && npm run typecheck ) || fail "$dir 类型检查"
-  fi
   (
     cd "$ROOT/$dir" || exit 1
     if [ ! -d node_modules ]; then
@@ -41,6 +38,10 @@ for dir in home home/pc admin; do
         echo "==> npm ci 未通过（锁文件缺少跨平台可选依赖），回退 npm install"
         npm install --no-audit --no-fund || exit 1
       }
+    fi
+    if has_script "$dir" typecheck; then
+      echo "==> 类型检查"
+      npm run typecheck || exit 1
     fi
     npm test
   ) || fail "$dir 单元测试"
