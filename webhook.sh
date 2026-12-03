@@ -10,7 +10,11 @@ export SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
 bash scripts/deploy.sh
 
 # 验证：部署成功时检查线上首页、关键页面与静态资源
-bash scripts/health-check.sh
+bash scripts/health-check.sh ||
+  echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
 
 # 通知：把本次部署结果推送到钉钉群
 bash scripts/notify.sh
+
+# 退出码跟随状态文件，便于面板记为成功或失败
+grep -qE '^(1|ok)([[:space:]]|$)' www/.deploy-status 2>/dev/null || exit 1
