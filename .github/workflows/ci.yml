@@ -16,6 +16,9 @@ jobs:
     concurrency:
       group: ci-${{ github.ref }}
       cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: home
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,20 +49,20 @@ jobs:
       - name: Generate static site
         run: npm run generate
 
-      - name: Verify dist
+      - name: Verify www
         run: npm run verify:dist
 
       - name: Verify dist is committed
         run: |
-          if [ -n "$(git status --porcelain -- dist)" ]; then
-            echo "::error::dist/ is out of date. Run npm run generate and commit dist/."
-            git status --short -- dist
-            git diff --stat -- dist
+          if [ -n "$(git status --porcelain -- ../www)" ]; then
+            echo "::error::www/ is out of date. Run npm run generate and commit www/."
+            git status --short -- ../www
+            git diff --stat -- ../www
             exit 1
           fi
 
       - name: Check deploy hook syntax
-        run: bash -n webhook.sh
+        run: bash -n ../webhook.sh
 
   deploy:
     needs: verify
