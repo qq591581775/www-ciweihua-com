@@ -3,6 +3,13 @@
 
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
+# 部署配置：域名、分支、钉钉机器人都在 .deploy.env（不入库），缺失时用脚本内默认值
+if [ -f .deploy.env ]; then
+  set -a
+  . ./.deploy.env
+  set +a
+fi
+
 # 站点地址：健康检查与钉钉通知共用，可被外部环境变量覆盖
 export SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
 

@@ -3,6 +3,14 @@
 # 只负责部署；健康检查与钉钉通知由 webhook.sh 分别调用 health-check.sh / notify.sh。
 set -u
 
+# 读取部署配置：.deploy.env 不入库，分支、站点地址、钉钉机器人都在这里
+_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -f "$_ENV_ROOT/.deploy.env" ]; then
+  set -a
+  . "$_ENV_ROOT/.deploy.env"
+  set +a
+fi
+
 SCRIPTS_DIR="${SCRIPTS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 REPO_ROOT="${REPO_DIR:-$(cd "$SCRIPTS_DIR/.." && pwd)}"
 WEB_ROOT="${WEB_DIR:-$REPO_ROOT/www}"

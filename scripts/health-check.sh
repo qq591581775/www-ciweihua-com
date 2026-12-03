@@ -3,6 +3,14 @@
 # 用法：SITE_URL=https://www.movesay.com/ WEB_ROOT=/path/www bash scripts/health-check.sh
 set -u
 
+# 读取部署配置：.deploy.env 不入库，分支、站点地址、钉钉机器人都在这里
+_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -f "$_ENV_ROOT/.deploy.env" ]; then
+  set -a
+  . "$_ENV_ROOT/.deploy.env"
+  set +a
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WEB_ROOT="${WEB_ROOT:-$ROOT/www}"
 SITE_URL="${SITE_URL:?缺少 SITE_URL}"
