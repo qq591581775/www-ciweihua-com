@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# 提交前快速校验：只做几秒内跑完的检查，完整构建与测试交给 pre-push 和 GitHub Actions。
+# 应急跳过：git commit --no-verify
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+STAGED="$(git diff --cached --name-only --diff-filter=ACMRD)"
+
+fail() {
+  echo "错误：$*" >&2
+  exit 1
+}
+
+# 1. 部署配置与运行期状态不允许进入版本库
+if printf '%s\n' "$STAGED" | grep -qE '(^|/)\.deploy\.env$'; then
+  fail ".deploy.env 是部署环境私有配置，不允许提交"
+fi
+if printf '%s\n' "$STAGED" | grep -qE '(^|/)\.deploy-status$'; then
+  fail ".deploy-status 是运行期状态文件，不允许提交"
+fi
+
+# 2. 依赖目录与构建中间目录不允许提交
+if printf '%s\n' "$STAGED" | grep -qE '(^|/)(node_modules|\.nuxt|\.output|\.nitro|vendor)/'; then
+  fail "依赖或构建中间目录不允许提交，检查 .gitignore 是否分层完整"
+fi
+
+# 3. 站点根的 .gitignore 不能被删（构建会清空 www，脚本负责重建）
+if printf '%s\n' "$STAGED" | grep -qE '^www/\.gitignore$' && [ ! -f www/.gitignore ]; then
+  fail "www/.gitignore 被删除，构建脚本需在收尾重建它"
+fi
+
+# 4. 改动的 shell 脚本做语法检查
+for f in $(printf '%s\n' "$STAGED" | grep -E '\.sh$' || true); do
+  [ -f "$f" ] || continue
+  bash -n "$f" || fail "$f 语法不通过"
+done
+
+echo "提交前校验通过"
