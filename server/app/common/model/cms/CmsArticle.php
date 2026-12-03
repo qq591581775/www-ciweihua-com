@@ -66,7 +66,7 @@ class CmsArticle extends \app\BaseModel
      */
     public function tags()
     {
-        return $this->belongsToMany(CmsTag::class, CmsArticleTag::class, 'tag_id', 'article_id');
+        return $this->belongsToMany(CmsTag::class, CmsTagMap::class, 'tag_id', 'article_id');
     }
 
     /**

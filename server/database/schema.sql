@@ -144,7 +144,7 @@ CREATE TABLE `cms_article` (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_slug` (`slug`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=150 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容文章';
-CREATE TABLE `cms_article_tag` (
+CREATE TABLE `cms_tag_map` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '关联id',
   `article_id` int unsigned NOT NULL DEFAULT '0' COMMENT '文章ID',
   `tag_id` int unsigned NOT NULL DEFAULT '0' COMMENT '标签ID',

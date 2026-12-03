@@ -10,7 +10,7 @@ use app\common\enum\cms\CmsStatusEnum;
  * 内容标签模型
  *
  * 标签与文章多对多：一篇文章可挂多个标签，一个标签可被多篇文章引用。
- * 关联表 cms_article_tag 只存 article_id 与 tag_id，不设自增主键。
+ * 关联表 cms_tag_map 只存 article_id 与 tag_id，不设自增主键。
  *
  * @property int    $id          主键
  * @property string $name        标签名称
@@ -29,7 +29,7 @@ class CmsTag extends \app\BaseModel
      */
     public function articles()
     {
-        return $this->belongsToMany(CmsArticle::class, CmsArticleTag::class, 'article_id', 'tag_id');
+        return $this->belongsToMany(CmsArticle::class, CmsTagMap::class, 'article_id', 'tag_id');
     }
 
     /**

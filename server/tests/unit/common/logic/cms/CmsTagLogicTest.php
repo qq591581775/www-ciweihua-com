@@ -9,7 +9,7 @@ use app\common\logic\cms\CmsArticleLogic;
 use app\common\logic\cms\CmsCategoryLogic;
 use app\common\logic\cms\CmsTagLogic;
 use app\common\model\cms\CmsArticle;
-use app\common\model\cms\CmsArticleTag;
+use app\common\model\cms\CmsTagMap;
 use app\common\model\cms\CmsTag;
 use tests\TestCase;
 
@@ -61,12 +61,12 @@ class CmsTagLogicTest extends TestCase
             'status' => 1,
             'tag_ids' => [$tagId],
         ]);
-        $this->assertSame(1, CmsArticleTag::where('tag_id', $tagId)->count());
+        $this->assertSame(1, CmsTagMap::where('tag_id', $tagId)->count());
 
         CmsTagLogic::delete(['id' => $tagId]);
 
         $this->assertTrue(CmsTag::findOrEmpty($tagId)->isEmpty());
-        $this->assertSame(0, CmsArticleTag::where('tag_id', $tagId)->count());
+        $this->assertSame(0, CmsTagMap::where('tag_id', $tagId)->count());
     }
 
     public function testSyncArticleTags(): void

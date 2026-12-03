@@ -12,7 +12,7 @@ use app\common\enum\cms\CmsStatusEnum;
 use app\common\enum\YesNoEnum;
 use app\common\exception\BusinessException;
 use app\common\model\cms\CmsArticle;
-use app\common\model\cms\CmsArticleTag;
+use app\common\model\cms\CmsTagMap;
 use app\common\model\cms\CmsCategory;
 use app\common\model\cms\CmsComment;
 use app\common\logic\sys\SysFileLogic;
@@ -214,7 +214,7 @@ class CmsArticleLogic extends BaseLogic
         // 标签筛选：先把命中标签的文章 id 取出来，再与栏目/关键词条件取交集
         $tagId = (int) ($params['tag_id'] ?? 0);
         if ($tagId > 0) {
-            $articleIds = CmsArticleTag::where('tag_id', $tagId)->column('article_id');
+            $articleIds = CmsTagMap::where('tag_id', $tagId)->column('article_id');
             if (empty($articleIds)) {
                 return ['lists' => [], 'count' => 0, 'page_no' => $pageNo, 'page_size' => $pageSize];
             }
@@ -351,7 +351,7 @@ class CmsArticleLogic extends BaseLogic
 
         $remain = $limit - count($rows);
         if ($remain > 0 && !empty($tagIds)) {
-            $tagArticleIds = CmsArticleTag::whereIn('tag_id', array_map('intval', $tagIds))
+            $tagArticleIds = CmsTagMap::whereIn('tag_id', array_map('intval', $tagIds))
                 ->where('article_id', '<>', $articleId)
                 ->column('article_id');
             if (!empty($tagArticleIds)) {
@@ -661,7 +661,7 @@ class CmsArticleLogic extends BaseLogic
             return [];
         }
 
-        $rows = CmsArticleTag::alias('at')
+        $rows = CmsTagMap::alias('at')
             ->join('cms_tag t', 't.id = at.tag_id')
             ->whereIn('at.article_id', $ids)
             ->where('t.status', CmsStatusEnum::SHOW->value)

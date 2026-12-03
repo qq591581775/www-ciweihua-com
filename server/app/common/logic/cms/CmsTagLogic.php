@@ -7,7 +7,7 @@ namespace app\common\logic\cms;
 use app\BaseLogic;
 use app\common\enum\cms\CmsStatusEnum;
 use app\common\exception\BusinessException;
-use app\common\model\cms\CmsArticleTag;
+use app\common\model\cms\CmsTagMap;
 use app\common\model\cms\CmsTag;
 
 /**
@@ -96,7 +96,7 @@ class CmsTagLogic extends BaseLogic
             return [];
         }
 
-        $counts = CmsArticleTag::alias('at')
+        $counts = CmsTagMap::alias('at')
             ->join('cms_article a', 'a.id = at.article_id')
             ->join('cms_category c', 'c.id = a.cid')
             ->whereIn('at.tag_id', array_column($tags, 'id'))
@@ -199,7 +199,7 @@ class CmsTagLogic extends BaseLogic
     {
         $ids = array_values(array_filter(array_map('intval', (array) $params['id'])));
 
-        CmsArticleTag::whereIn('tag_id', $ids)->delete();
+        CmsTagMap::whereIn('tag_id', $ids)->delete();
         CmsTag::destroy($ids);
 
         return true;
@@ -248,11 +248,11 @@ class CmsTagLogic extends BaseLogic
     {
         $tagIds = array_values(array_unique(array_filter(array_map('intval', $tagIds))));
 
-        CmsArticleTag::where('article_id', $articleId)->delete();
+        CmsTagMap::where('article_id', $articleId)->delete();
 
         if (!empty($tagIds)) {
             $rows = array_map(fn ($tid) => ['article_id' => $articleId, 'tag_id' => $tid], $tagIds);
-            CmsArticleTag::insertAll($rows);
+            CmsTagMap::insertAll($rows);
         }
     }
 
@@ -265,7 +265,7 @@ class CmsTagLogic extends BaseLogic
     public static function tagsByArticle(int $articleId): array
     {
         return CmsTag::alias('t')
-            ->join('cms_article_tag at', 'at.tag_id = t.id')
+            ->join('cms_tag_map at', 'at.tag_id = t.id')
             ->where('at.article_id', $articleId)
             ->field('t.id,t.name,t.status,t.is_inline')
             ->order(['t.sort' => 'asc', 't.id' => 'asc'])
