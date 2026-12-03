@@ -36,8 +36,11 @@ for dir in home home/pc admin; do
   (
     cd "$ROOT/$dir" || exit 1
     if [ ! -d node_modules ]; then
-      echo "==> 安装依赖 npm ci"
-      npm ci --no-audit --no-fund || exit 1
+      echo "==> 安装依赖"
+      npm ci --no-audit --no-fund || {
+        echo "==> npm ci 未通过（锁文件缺少跨平台可选依赖），回退 npm install"
+        npm install --no-audit --no-fund || exit 1
+      }
     fi
     npm test
   ) || fail "$dir 单元测试"
