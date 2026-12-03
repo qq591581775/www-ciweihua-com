@@ -1,0 +1,19 @@
+# home/ 前端（Nuxt）自身忽略项，由本目录负责，根 .gitignore 不再跨层描述
+node_modules/
+.nuxt/
+.output/
+.nitro/
+.data/
+.cache/
+.build/
+.vite/
+.nuxtrc
+dist
+logs/
+*.tsbuildinfo
+*.log
+
+# 环境变量
+.env
+.env.*
+!.env.example

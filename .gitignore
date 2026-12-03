@@ -1,24 +1,22 @@
-.output
-.data
-.nuxt
-.nitro
-.cache
+# 仓库根级别忽略项。子目录的产物、依赖、缓存由各目录自己的 .gitignore 负责。
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+
+# 旧部署方式留下的站点根软链与本地 Nuxt 覆盖配置
+/dist
 .nuxtrc
 
-node_modules
-
-logs
-*.log
-
-.DS_Store
-.fleet
-.idea
-
-.env
-.env.*
-!.env.example
-
-.vite
-
+# 服务器私有部署配置，不入库
+.deploy.env
 .deploy-status
-.well-known/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.fleet
+*.swp
+*.swo
+*~

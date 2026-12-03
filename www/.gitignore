@@ -1,0 +1,3 @@
+# www/ 站点根：产物入库，仅忽略运行期生成的文件
+.deploy-status
+.well-known/
