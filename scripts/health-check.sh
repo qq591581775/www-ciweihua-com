@@ -8,6 +8,17 @@ WEB_ROOT="${WEB_ROOT:-$ROOT/www}"
 SITE_URL="${SITE_URL:?缺少 SITE_URL}"
 BASE="${SITE_URL%/}"
 
+# 部署未成功时跳过：避免旧版本仍能正常响应，被误判成部署通过
+STATUS_FILE="${STATUS_FILE:-$WEB_ROOT/.deploy-status}"
+if [ -f "$STATUS_FILE" ]; then
+  STATE="$(awk 'NR==1{print $1}' "$STATUS_FILE" 2>/dev/null || true)"
+  case "$STATE" in
+    ''|1|ok) ;;
+    *) echo "部署未成功（状态：${STATE}），跳过健康检查"; exit 0 ;;
+  esac
+fi
+
+
 [ -f "$WEB_ROOT/index.html" ] || {
   echo "缺少静态产物 $WEB_ROOT/index.html"
   exit 1

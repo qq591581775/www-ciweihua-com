@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 部署编排：拉取 main、校验 www 产物与健康状态、写状态标记、发送钉钉通知。
-# 由仓库根 webhook.sh 调用（宝塔 WebHook 或服务器手动执行）。
+# 部署：拉取 main、校验 www 产物、写入 www/.deploy-status。
+# 只负责部署；健康检查与钉钉通知由 webhook.sh 分别调用 health-check.sh / notify.sh。
 set -u
 
 SCRIPTS_DIR="${SCRIPTS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
@@ -11,9 +11,6 @@ DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 DEPLOY_SHA="${DEPLOY_SHA:-}"
 STATUS_FILE="${STATUS_FILE:-$WEB_ROOT/.deploy-status}"
 
-NOTIFY_SH="$SCRIPTS_DIR/notify.sh"
-HEALTH_SH="$SCRIPTS_DIR/health-check.sh"
-
 START_TS=$(date +%s)
 SITE_URL="${SITE_URL%/}/"
 SITE_LABEL="${SITE_URL#*://}"
@@ -22,18 +19,9 @@ SITE_LABEL="${SITE_LABEL%/}"
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
 fail() { log "ERROR: $*"; exit 1; }
 
-notify() {
-  [ -f "$NOTIFY_SH" ] || return 0
-  if output="$(SITE_URL="$SITE_URL" SITE_LABEL="$SITE_LABEL" bash "$NOTIFY_SH" "$1" 2>&1)"; then
-    [ -n "$output" ] && log "$output"
-  else
-    log "WARN: 通知脚本返回非零"
-  fi
-}
-
 write_marker() {
   mkdir -p "$(dirname "$STATUS_FILE")" 2>/dev/null || true
-  printf '%s %s %s\n' "$1" "${2:-unknown}" "$(date '+%Y-%m-%d %H:%M:%S')" \
+  printf '%s %s %s %s\n' "$1" "${2:-unknown}" "$(date '+%Y-%m-%d %H:%M:%S')" "${3:-}" \
     >"$STATUS_FILE" 2>/dev/null || log "WARN: 无法写入 $STATUS_FILE"
   # 状态文件落在站点根，收紧权限避免被外部直接读取（Nginx worker 读不到即返回 403）。
   chmod 600 "$STATUS_FILE" 2>/dev/null || true
@@ -42,11 +30,6 @@ write_marker() {
 die() {
   local reason="$1" hash="${2:-unknown}"
   write_marker 0 "$hash"
-  notify "## 🚨 ${SITE_LABEL} 部署失败
-
-**${reason}**
-
-**时间** $(date '+%Y-%m-%d %H:%M:%S')"
   fail "$reason"
 }
 
@@ -119,31 +102,10 @@ log "已拉取 ${DEPLOY_BRANCH} @ ${HASH}：${SUBJECT}"
 mkdir -p "$WEB_ROOT/.well-known" 2>/dev/null || true
 
 # ---------- 健康检查 ----------
-if [ -f "$HEALTH_SH" ]; then
-  if health_out="$(WEB_ROOT="$WEB_ROOT" SITE_URL="$SITE_URL" bash "$HEALTH_SH" 2>&1)"; then
-    log "$health_out"
-  else
-    die "健康检查失败：${health_out}" "$HASH"
-  fi
-else
-  log "WARN: 缺少 $HEALTH_SH，跳过健康检查"
-fi
+# 已从部署流程剥离：webhook.sh 在部署成功后调用 scripts/health-check.sh
 
 # ---------- 完成 ----------
-write_marker 1 "$HASH"
 DURATION=$(( $(date +%s) - START_TS ))
-notify "## ✅ ${SITE_LABEL} 部署成功
-
-**分支** \`$DEPLOY_BRANCH\`
-
-**提交** \`$HASH\` · $SUBJECT
-
-**作者** $AUTHOR
-
-**提交时间** $COMMIT_DATE
-
-**耗时** ${DURATION} 秒
-
-**访问** [${SITE_LABEL}](${SITE_URL})"
+write_marker 1 "$HASH" "$DURATION"
 log "部署完成：${HASH}，耗时 ${DURATION} 秒"
 exit 0

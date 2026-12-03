@@ -12,6 +12,38 @@ SITE_URL="${SITE_URL%/}/"
 SITE_LABEL="${SITE_LABEL:-${SITE_URL#*://}}"
 SITE_LABEL="${SITE_LABEL%/}"
 
+# 不带参数时读 www/.deploy-status 自动生成消息，供 webhook.sh 直接调用
+if [ -z "$TEXT" ]; then
+  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  STATUS_FILE="${STATUS_FILE:-$ROOT/www/.deploy-status}"
+  if [ -f "$STATUS_FILE" ]; then
+    STATE="$(awk 'NR==1{print $1}' "$STATUS_FILE" 2>/dev/null || true)"
+    HASH="$(awk 'NR==1{print $2}' "$STATUS_FILE" 2>/dev/null || true)"
+    DURATION="$(awk 'NR==1{print $4}' "$STATUS_FILE" 2>/dev/null || true)"
+    BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+    SUBJECT="$(git -C "$ROOT" log -1 --format='%s' 2>/dev/null || true)"
+    if [ "$STATE" = "1" ] || [ "$STATE" = "ok" ]; then
+      TEXT="## ✅ ${SITE_LABEL} 部署成功
+
+**分支** \`${BRANCH}\`
+
+**提交** \`${HASH:-unknown}\` · ${SUBJECT}
+
+**耗时** ${DURATION:-?} 秒
+
+**访问** [${SITE_LABEL}](${SITE_URL})"
+    else
+      TEXT="## 🚨 ${SITE_LABEL} 部署失败
+
+**提交** \`${HASH:-unknown}\`
+
+**状态** ${STATE:-unknown}
+
+请到宝塔「部署日志」查看详情"
+    fi
+  fi
+fi
+
 [ -n "$TEXT" ] || exit 0
 [ -n "$DINGTALK_WEBHOOK" ] || exit 0
 
