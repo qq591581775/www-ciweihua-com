@@ -107,7 +107,7 @@ if [ "$MODE" = "--full" ]; then
 else
   if [ -f "$ROOT/www/index.html" ]; then
     echo "==> www 产物存在"
-  elif [ -f "$ROOT/server/public/index.php" ]; then
+  elif [ -f "$ROOT/www/index.php" ]; then
     echo "==> 服务端入口存在"
   else
     echo "提示：未检测到 www 产物，跳过产物校验"
