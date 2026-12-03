@@ -4,90 +4,46 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    concurrency:
-      group: ci-${{ github.ref }}
-      cancel-in-progress: true
-    defaults:
-      run:
-        working-directory: home
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+jobs:
+  test:
+    name: 三端单元测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: home/package-lock.json
 
-      - name: Install
-        run: npm ci
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
 
-      - name: Lint
-        run: npm run lint
+      - name: 运行单元测试
+        run: bash scripts/ci.sh
 
-      - name: Format check
-        run: npm run format:check
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Unit tests
-        run: npm test
-
-      - name: Generate static site
-        run: npm run generate
-
-      - name: Verify www
-        run: npm run verify:dist
-
-      - name: Verify dist is committed
-        run: |
-          if [ -n "$(git status --porcelain -- ../www)" ]; then
-            echo "::error::www/ is out of date. Run npm run generate and commit www/."
-            git status --short -- ../www
-            git diff --stat -- ../www
-            exit 1
-          fi
-
-      - name: Check deploy hook syntax
-        run: bash -n ../webhook.sh
-
-  deploy:
-    needs: verify
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+  build:
+    name: 构建与产物一致性
+    needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    concurrency:
-      group: production-deploy
-      cancel-in-progress: false
+    timeout-minutes: 90
     steps:
-      - name: Deploy verified commit
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_SHA: ${{ github.sha }}
-        run: |
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
-          chmod 600 "$HOME/.ssh/deploy_key"
-          ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-          ssh -i "$HOME/.ssh/deploy_key" -p "$DEPLOY_PORT" \
-            -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd /www/wwwroot/www.ciweihua.com && DEPLOY_SHA='$DEPLOY_SHA' bash webhook.sh"
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 构建并校验产物
+        run: bash scripts/ci.sh --full
