@@ -35,7 +35,7 @@ if [ -z "$TEXT" ] && [ -f "$STATUS_FILE" ]; then
   BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
   SUBJECT="$(git -C "$ROOT" log -1 --format='%s' 2>/dev/null || true)"
   if [ "$STATE" = "1" ] || [ "$STATE" = "ok" ]; then
-    TEXT="## ✅ ${SITE_LABEL} 部署成功
+    TEXT="## ✅ [${SITE_LABEL}](${SITE_URL}) 部署成功
 
 **分支** \`${BRANCH}\`
 
@@ -45,7 +45,7 @@ if [ -z "$TEXT" ] && [ -f "$STATUS_FILE" ]; then
 
 **访问** [${SITE_LABEL}](${SITE_URL})"
   else
-    TEXT="## 🚨 ${SITE_LABEL} 部署失败
+    TEXT="## 🚨 [${SITE_LABEL}](${SITE_URL}) 部署失败
 
 **提交** \`${HASH:-unknown}\`
 
