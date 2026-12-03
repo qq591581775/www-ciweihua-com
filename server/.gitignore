@@ -69,3 +69,6 @@ Thumbs.db
 
 # 隧道密码（本地文件，勿提交）
 scripts/.db-tunnel.env
+
+# 依赖目录：部署时 composer install 生成，不入库
+/vendor/
