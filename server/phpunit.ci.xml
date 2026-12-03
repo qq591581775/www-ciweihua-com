@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory="/tmp/phpunit-ci-cache"
+         executionOrder="depends,defects"
+         failOnRisky="true"
+         failOnWarning="true">
+    <testsuites>
+        <!-- CI 只跑不依赖 MySQL/Redis 的单元测试；集成测试需要真实 MySQL，另行本地执行 -->
+        <testsuite name="ci">
+            <directory>tests/unit</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_DEBUG" value="true"/>
+        <env name="CACHE_DRIVER" value="file"/>
+        <env name="DB_TYPE" value="sqlite"/>
+        <env name="DB_NAME" value="/tmp/movesay-ci.sqlite"/>
+    </php>
+</phpunit>

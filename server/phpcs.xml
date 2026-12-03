@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+    PHP_CodeSniffer 规则集：项目 PHP 代码规范（对齐 PHP-FIG 官方 PSR-12）
+
+    用法：
+        composer lint            # 只检查（退出码非 0 表示有 error）
+        composer lint:fix        # 自动修复可安全处理的违规
+        vendor/bin/phpcs -s      # 带源码标识，便于定位
+
+    说明：
+        - PSR-12 的 LineLength（行宽）是软性建议：官方定义 soft limit 80 / hard limit 120，
+          超限记 WARNING 而非 ERROR。业务代码里的字段白名单数组（->only([...])）、
+          SORT_COLUMNS 常量、单字符串字段（->field('a,b,c')）等字面量强拆会破坏可读性，
+          故保持默认 warning 级别，不阻断 CI。
+        - tests/ 与 app/ 共用同一标准；vendor/、runtime/、public/ 产物不扫描。
+-->
+<ruleset name="Movesay">
+    <description>Movesay 项目 PHP 代码规范（PSR-12）</description>
+
+    <!-- 应用与测试源码 -->
+    <file>app</file>
+    <file>tests</file>
+
+    <!-- 排除：框架缓存、Composer 依赖、前端产物、运行期数据 -->
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/runtime/*</exclude-pattern>
+    <exclude-pattern>*/public/*</exclude-pattern>
+
+    <!-- PSR-12 基线 -->
+    <rule ref="PSR12"/>
+
+    <!-- 行宽保持官方软性语义：lineLimit 超限记 WARNING（不阻断 CI），
+         absoluteLineLimit 关闭（PSR-12 官方不把行长当硬性错误，
+         字段白名单数组与单字符串字段强拆会破坏可读性） -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+
+    <!-- 编码与行尾：UTF-8 + LF（与前端一致） -->
+    <rule ref="Generic.Files.LineEndings">
+        <properties>
+            <property name="eolChar" value="\n"/>
+        </properties>
+    </rule>
+</ruleset>

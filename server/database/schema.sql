@@ -309,6 +309,7 @@ CREATE TABLE `maint_queue_task` (
 CREATE TABLE `sys_bot_log` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '日志ID',
   `channel` varchar(32) NOT NULL DEFAULT '' COMMENT '机器人平台',
+  `terminal` varchar(16) NOT NULL DEFAULT 'admin' COMMENT '客户端终端: admin/pc/web/weapp/official/h5/ios/android',
   `type` varchar(16) NOT NULL DEFAULT 'text' COMMENT '消息类型',
   `title` varchar(255) NOT NULL DEFAULT '' COMMENT '标题',
   `content` text COMMENT '内容',
@@ -316,6 +317,7 @@ CREATE TABLE `sys_bot_log` (
   `status` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '状态:0-失败 1-成功',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`),
+  KEY `idx_terminal` (`terminal`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='机器人发送日志表';
 CREATE TABLE `sys_config` (
