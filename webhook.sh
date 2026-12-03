@@ -19,9 +19,21 @@ DEPLOY_LOG="$(pwd)/.deploy.log"
 bash scripts/deploy.sh 2>&1 | tee -a "$DEPLOY_LOG"
 DEPLOY_RC=${PIPESTATUS[0]}
 
+# 依赖：server 端 composer 依赖按锁文件安装（vendor 不入库）
+if [ "${DEPLOY_RC:-0}" -eq 0 ]; then
+  bash scripts/composer-install.sh 2>&1 | tee -a "$DEPLOY_LOG"
+  COMPOSER_RC=${PIPESTATUS[0]}
+  if [ "${COMPOSER_RC:-0}" -ne 0 ]; then
+    DEPLOY_RC=$COMPOSER_RC
+    echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
+  fi
+fi
+
 # 验证：部署成功时检查线上首页、关键页面与静态资源
-bash scripts/health-check.sh 2>&1 | tee -a "$DEPLOY_LOG"  ||
-  echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
+if [ "${DEPLOY_RC:-0}" -eq 0 ]; then
+  bash scripts/health-check.sh 2>&1 | tee -a "$DEPLOY_LOG"  ||
+    echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
+fi
 
 # 通知：把本次部署结果推送到钉钉群
 if [ "${DEPLOY_RC:-0}" -ne 0 ]; then
