@@ -19,6 +19,15 @@ SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
 SITE_URL="${SITE_URL%/}/"
 SITE_LABEL="${SITE_LABEL:-${SITE_URL#*://}}"
 SITE_LABEL="${SITE_LABEL%/}"
+NOTIFY_TITLE=""
+SITE_NAME=""
+if [ -f "$ROOT/movesay.md" ]; then
+  SITE_LINE="$(head -n1 "$ROOT/movesay.md" 2>/dev/null | tr -d '\r')"
+  case "$SITE_LINE" in
+    *" · "*) SITE_NAME="${SITE_LINE#* · }" ;;
+    ?*) SITE_NAME="$SITE_LINE" ;;
+  esac
+fi
 
 DINGTALK_WEBHOOK="${DINGTALK_WEBHOOK:-}"
 DINGTALK_TOKEN="${DINGTALK_TOKEN:-}"
@@ -31,31 +40,40 @@ fi
 if [ -z "$TEXT" ] && [ -f "$STATUS_FILE" ]; then
   STATE="$(awk 'NR==1{print $1}' "$STATUS_FILE" 2>/dev/null || true)"
   HASH="$(awk 'NR==1{print $2}' "$STATUS_FILE" 2>/dev/null || true)"
-  DURATION="$(awk 'NR==1{print $4}' "$STATUS_FILE" 2>/dev/null || true)"
+  DURATION="$(awk 'NR==1{print $NF}' "$STATUS_FILE" 2>/dev/null || true)"
+  case "$DURATION" in ''|*[!0-9]*) DURATION="" ;; esac
   BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
   SUBJECT="$(git -C "$ROOT" log -1 --format='%s' 2>/dev/null || true)"
+  META="${SITE_NAME:-$SITE_LABEL} ｜ 分支 ${BRANCH}"
+  [ -n "$DURATION" ] && META="$META ｜ 耗时 ${DURATION} 秒"
   if [ "$STATE" = "1" ] || [ "$STATE" = "ok" ]; then
-    TEXT="## ✅ [${SITE_LABEL}](${SITE_URL}) 部署成功
+    NOTIFY_TITLE="${SITE_LABEL} 部署成功"
+    TEXT="### ✅ ${SITE_LABEL} 部署成功
 
-**分支** \`${BRANCH}\`
+${META}
 
-**提交** \`${HASH:-unknown}\` · ${SUBJECT}
+\`${HASH:-unknown}\` ${SUBJECT}
 
-**耗时** ${DURATION:-?} 秒
-
-**访问** [${SITE_LABEL}](${SITE_URL})"
+[👉 打开站点](${SITE_URL})"
   else
-    TEXT="## 🚨 [${SITE_LABEL}](${SITE_URL}) 部署失败
+    NOTIFY_TITLE="${SITE_LABEL} 部署失败"
+    TEXT="### 🚨 ${SITE_LABEL} 部署失败
 
-**提交** \`${HASH:-unknown}\`
+${META}
 
-**状态** ${STATE:-unknown}
+\`${HASH:-unknown}\` ${SUBJECT}
 
-请到宝塔「部署日志」查看详情"
+状态 ${STATE:-unknown} ｜ 请到宝塔「部署日志」排查"
   fi
 fi
 
 [ -n "$TEXT" ] || exit 0
+
+if [ "${NOTIFY_DRY:-0}" = "1" ]; then
+  printf '%s\n' "$TEXT"
+  exit 0
+fi
+
 if [ -z "$DINGTALK_WEBHOOK" ]; then
   echo "提示：未在 .deploy.env 配置钉钉机器人，跳过通知"
   exit 0
@@ -78,9 +96,10 @@ print(urllib.parse.quote(base64.b64encode(digest).decode()))
   url="${url}${sep}timestamp=${ts}&sign=${sign}"
 fi
 
-payload="$(DINGTALK_TEXT="$TEXT" SITE_LABEL="$SITE_LABEL" python3 -c '
+payload="$(DINGTALK_TEXT="$TEXT" SITE_LABEL="$SITE_LABEL" NOTIFY_TITLE="${NOTIFY_TITLE:-}" python3 -c '
 import json, os
-payload = {"msgtype": "markdown", "markdown": {"title": os.environ["SITE_LABEL"] + " 部署", "text": os.environ["DINGTALK_TEXT"]}}
+title = os.environ.get("NOTIFY_TITLE") or (os.environ["SITE_LABEL"] + " 部署")
+payload = {"msgtype": "markdown", "markdown": {"title": title, "text": os.environ["DINGTALK_TEXT"]}}
 print(json.dumps(payload, ensure_ascii=False))
 ')"
 [ -n "$payload" ] || exit 0
