@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3f6212"/>
+      <stop offset="1" stop-color="#2f4a0e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g)"/>
+  <circle cx="780" cy="30" r="360" fill="#ffffff" opacity="0.08"/>
+  <circle cx="20" cy="440" r="300" fill="#ffffff" opacity="0.06"/>
+  <text x="56" y="64" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-size="18" letter-spacing="3" fill="#ffffff" opacity="0.72">CASE / 客户案例</text>
+  <text x="400" y="178" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-size="42" font-weight="600" fill="#ffffff">新消费品牌的会员运营：把一</text>
+  <text x="400" y="234" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-size="42" font-weight="600" fill="#ffffff">次购买变成长期关系</text>
+  <line x1="56" y1="386" x2="170" y2="386" stroke="#ffffff" stroke-width="2" opacity="0.5"/>
+  <text x="190" y="392" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-size="15" letter-spacing="2" fill="#ffffff" opacity="0.68">MOVESAY CONTENT</text>
+</svg>

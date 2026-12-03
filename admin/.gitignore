@@ -1,0 +1,24 @@
+# 依赖包
+node_modules
+
+# 构建产物
+dist
+dist-ssr
+coverage
+*.local
+
+# unplugin 自动生成文件
+auto-imports.d.ts
+components.d.ts
+.eslintrc-auto-import.json
+
+# cypress 测试录屏和截图
+/cypress/videos/
+/cypress/screenshots/
+
+# 环境变量文件（勿提交到版本库）
+.env.development
+.env.production
+
+
+tsconfig.tsbuildinfo

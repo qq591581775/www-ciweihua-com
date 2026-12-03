@@ -1,0 +1,64 @@
+version: '1.0'
+name: movesay-ci
+displayName: Movesay CI
+
+triggers:
+  trigger: auto
+  push:
+    branches:
+      precise:
+        - main
+
+stages:
+  - name: backend-test
+    displayName: PHP 测试
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: execute@docker
+        name: php_unit_test
+        displayName: PHP 单元测试
+        certificate: ''
+        image: docker.io/library/php:8.4-cli
+        command:
+          - set -e
+          - php -v
+          - php -r "extension_loaded('pdo_sqlite') or exit('缺少 pdo_sqlite 扩展，无法创建 CI 测试库');"
+          - php scripts/ci/build-sqlite-db.php
+          - ./vendor/bin/phpunit -c phpunit.ci.xml
+        notify: []
+
+  - name: web-lint
+    displayName: 前端 lint
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: execute@docker
+        name: web_lint
+        displayName: Nuxt 前端 lint
+        certificate: ''
+        image: docker.io/library/node:22
+        command:
+          - set -e
+          - node -v
+          - npm -v
+          - (cd view/web && npm ci --no-audit --no-fund)
+          - (cd view/web && npm run lint)
+        notify: []
+
+  - name: web-generate
+    displayName: Nuxt generate
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: execute@docker
+        name: web_generate
+        displayName: Nuxt 静态构建
+        certificate: ''
+        image: docker.io/library/node:22
+        command:
+          - set -e
+          - (cd view/web && npm ci --no-audit --no-fund)
+          - (cd view/web && NUXT_API_URL="${NUXT_API_URL:-https://www.movesay.com}" npm run generate)
+          - test -f public/web/index.html
+        notify: []

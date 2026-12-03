@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g)"/>
+  <circle cx="800" cy="0" r="450" fill="#86efac" opacity="0.18"/>
+  <circle cx="0" cy="450" r="450" fill="#ffffff" opacity="0.10"/>
+  <path d="M0 450 L800 0 L800 450 Z" fill="#ffffff" opacity="0.07"/>
+  <text x="600" y="212" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="42" font-weight="600" fill="#ffffff">新版本发布：内容工作台上线</text>
+  <text x="600" y="252" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="18" fill="#ffffff" opacity="0.82">栏目、文章、标签与评论一体化</text>
+</svg>

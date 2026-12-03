@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60" viewBox="0 0 200 60">
+  <rect width="200" height="60" rx="8" fill="#ffffff"/>
+  <rect x="0" y="0" width="8" height="60" rx="4" fill="#be123c"/>
+  <circle cx="38" cy="30" r="15" fill="#be123c" opacity="0.14"/>
+  <text x="30" y="36" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#be123c">4</text>
+  <text x="62" y="37" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="600" fill="#334155">品牌星球</text>
+</svg>

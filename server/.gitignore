@@ -1,0 +1,71 @@
+# ============ 系统与编辑器 ============
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.code-workspace
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.iml
+.trae/
+.codebuddy/
+*.log
+
+# ============ 后端（仓库根即 ThinkPHP 应用根） ============
+# 环境变量（示例文件除外）
+/.env
+/.env.*
+!/.example.env
+
+# Composer 依赖随仓库一起走（服务器无需 composer install）
+
+# 数据库 dump 与本地文件库
+/database/*.sql
+!/database/schema.sql
+/data/movesay.db
+
+
+# 运行时缓存
+/runtime/*
+!/runtime/index.html
+
+
+
+# 上传文件（保留占位符）
+/public/uploads/*
+!/public/uploads/index.html
+
+# 安装与面板文件
+/public/.well-known
+/public/.user.ini
+# PHPUnit 缓存（9.x 用 .phpunit.result.cache，10+ 用 .phpunit.cache/）
+.phpunit.result.cache
+/.phpunit.cache/
+
+# 各端构建产物：随仓库一起走（线上 git pull 即可，无需 rsync）
+# public/admin、public/wap、public/web 全部入库；/public/pc 暂未启用
+!/public/index.php
+
+# ============ 前端工程（view/<终端>） ============
+/view/*/node_modules/
+/view/*/dist/
+/view/*/dist-ssr/
+/view/*/.nuxt/
+/view/*/.nitro/
+/view/*/.cache/
+/view/*/.output/
+/view/*/.vite/
+/view/*/unpackage/
+
+# 隧道密码（本地文件，勿提交）
+scripts/.db-tunnel.env

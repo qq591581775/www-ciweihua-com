@@ -1,0 +1,232 @@
+.user-sub-search {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.user-sub-search-fields {
+    flex: 1 1 480px;
+    min-width: 0;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 0;
+}
+/* 可视宽度 = 视口 - 侧栏200 - 主区p-4(32) - 卡片内边距(40) - 操作条约210；按「每列≥220px（label 100 + 控件≥120）」递减列数 */
+@media (max-width: 1420px) {
+    .user-sub-search-fields {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 1184px) {
+    .user-sub-search-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 948px) {
+    .user-sub-search-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.user-sub-search-fields.el-form--inline .user-sub-search-item {
+    width: auto;
+    max-width: none;
+    margin-right: 0 !important;
+    margin-bottom: 16px;
+    padding-right: 0;
+    box-sizing: border-box;
+}
+/* 快捷时间按钮较多，独占一整行并允许换行，避免挤在四列栅格的某一格 */
+.user-sub-search-fields .date-shortcut-item {
+    grid-column: 1 / -1;
+}
+.date-shortcut-item .el-radio-group {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+.user-sub-search-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.user-sub-search-actions .el-button {
+    width: 64px;
+    height: 32px;
+    padding: 0 15px;
+}
+.user-sub-search-toggle {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 12px;
+    color: var(--el-color-primary);
+    font-size: var(--el-font-size-base);
+    line-height: 32px;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+}
+.user-sub-search-toggle:hover {
+    color: var(--el-color-primary-light-3);
+}
+.user-sub-search-toggle:active {
+    color: var(--el-color-primary-dark-2);
+}
+/* 温馨提示条：标题行要占满整行才能把「收起/展开」推到最右边，
+   但 EP 的 .el-alert__content 只是 .el-alert(flex) 的普通子项、默认不 grow，宽度由内容决定，
+   所以这里显式 flex:1；min-width:0 是给摘要那段的省略号用的，不给它 flex 子项不会收缩。 */
+.user-sub-notice .el-alert__content {
+    flex: 1;
+    min-width: 0;
+}
+/* EP 的 .el-alert__title 默认 display:flex 横向排列，会把 head 与展开行挤成一行；
+   改为纵向块级，让 head 与展开行上下堆叠，收起/展开视觉一致。 */
+.user-sub-notice .el-alert__title {
+    display: block;
+}
+.user-sub-notice-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+.user-sub-notice-label {
+    flex: none;
+}
+/* 第一行 + 附加行的容器：占满剩余宽度，省略号作用在这上面 */
+.user-sub-notice-body {
+    flex: 1;
+    min-width: 0;
+}
+/* 收起态：第一行超出省略号截断 */
+.user-sub-notice-brief {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+/* 展开时第一行不再截断，允许自然换行 */
+.user-sub-notice-brief--expand {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+/* 展开的附加行：与第一行同宽、同字号、同行高，整块换行自然堆叠 */
+.user-sub-notice-line {
+    line-height: 24px;
+}
+.user-sub-notice-toggle {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 2px;
+    margin-left: auto;
+    color: var(--el-color-primary);
+    font-size: var(--el-font-size-base);
+    line-height: 24px;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+}
+.user-sub-notice-toggle:hover {
+    color: var(--el-color-primary-light-3);
+}
+.user-sub-notice-toggle:active {
+    color: var(--el-color-primary-dark-2);
+}
+.user-sub-num-range {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+.user-sub-num-range__sep {
+    flex-shrink: 0;
+    margin: 0 6px;
+    color: var(--el-text-color-secondary);
+}
+.user-sub-num-range .el-input {
+    flex: 1;
+    min-width: 0;
+}
+.user-sub-search-item .el-form-item__content {
+    flex: 1;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+}
+.user-sub-search-item .el-select,
+.user-sub-search-item .el-input,
+.user-sub-search-item .el-date-editor {
+    width: 100% !important;
+}
+.user-sub-th-sort {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+.user-sub-th-sort:hover,
+.user-sub-th-sort.is-asc,
+.user-sub-th-sort.is-desc {
+    color: var(--el-color-primary);
+}
+/* 提高特异性，避免被 element-plus 的 .el-table .cell 按加载顺序覆盖 */
+.el-table.user-sub-table .cell {
+    white-space: nowrap;
+    word-break: keep-all;
+}
+.el-table.user-sub-table .user-sub-stack-col .cell {
+    white-space: nowrap;
+    word-break: keep-all;
+    line-height: 1.5;
+}
+.user-sub-cell-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.5;
+    white-space: nowrap;
+    word-break: keep-all;
+}
+.user-sub-cell-stack__main {
+    color: var(--el-color-primary);
+}
+.user-sub-toolbar-left {
+    gap: 8px;
+}
+.user-sub-toolbar-left .el-button + .el-button {
+    margin-left: 0;
+}
+/* 快捷搜索输入框宽度，与右侧圆形图标区视觉平衡 */
+.user-sub-quick-search {
+    width: 220px;
+}
+.column-setting {
+    padding: 8px 12px;
+    min-width: 140px;
+    max-height: 360px;
+    overflow: auto;
+}
+.column-setting .el-checkbox {
+    display: flex;
+    margin: 6px 0;
+}
+/* 温馨提示条：覆盖 element-plus 的 .el-alert--info 默认灰，换主色浅底 + 主色文字（更饱和的蓝）。
+   EP 组件样式是 unplugin 按需动态注入，加载顺序可能晚于本文件；同特异性按后者胜，
+   所以用 !important 强制覆盖默认变量，并抬高特异性到两重类（.user-sub-notice + .el-alert--info）。 */
+.el-alert.user-sub-notice.el-alert--info {
+    --el-alert-bg-color: var(--el-color-primary-light-9) !important;
+    --el-alert-text-color: var(--el-color-primary) !important;
+    --el-alert-title-color: var(--el-color-primary) !important;
+}
+
+/* 表格区域全屏：表格卡片固定铺满视口，盖住上方温馨提示/高级搜索区（只控制表格区域最大化）。
+   由表格页的表格 el-card 绑定 .table-fullscreen 触发（list-toolbar 全屏按钮切换 app store 状态）。 */
+.table-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--el-bg-color);
+    overflow: auto;
+}

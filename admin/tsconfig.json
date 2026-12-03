@@ -1,0 +1,23 @@
+{
+    "extends": "@vue/tsconfig/tsconfig.json",
+    "include": [
+        "typings/**/*.d.ts",
+        "src/**/*",
+        "src/**/*.vue",
+        "components.d.ts",
+        "auto-imports.d.ts",
+        "tests/**/*",
+        "vite.config.*",
+        "vitest.config.*"
+    ],
+    "compilerOptions": {
+        "isolatedModules": true,
+        "paths": {
+            "@/*": ["./src/*"],
+            "vue-cropper": ["./typings/vue-cropper.d.ts"]
+        },
+        "strict": true,
+        "composite": true,
+        "types": ["@types/node"]
+    }
+}
