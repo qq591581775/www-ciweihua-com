@@ -19,7 +19,6 @@ use app\common\enum\cms\CmsArticleStatusEnum;
  * @property string|null $slug          前台访问别名
  * @property string      $description   文章简介
  * @property string      $image         文章配图
- * @property string|null $content       文章正文
  * @property string      $author        作者
  * @property string      $link_url      跳转链接
  * @property int         $is_top        是否置顶: [1=是 0=否]

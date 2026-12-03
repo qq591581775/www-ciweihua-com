@@ -113,6 +113,12 @@ CREATE TABLE `cms_ad_position` (
   UNIQUE KEY `uk_code` (`code`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容广告位';
+CREATE TABLE `cms_content` (
+  `article_id` int unsigned NOT NULL COMMENT '文章ID',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容文章正文';
 CREATE TABLE `cms_article` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `cid` int unsigned NOT NULL DEFAULT '0' COMMENT '所属栏目ID',
@@ -121,7 +127,6 @@ CREATE TABLE `cms_article` (
   `slug` varchar(160) DEFAULT NULL COMMENT '前台访问别名',
   `image` varchar(128) NOT NULL DEFAULT '' COMMENT '文章图片',
   `author` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '作者',
-  `content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '文章正文',
   `seo_title` varchar(255) NOT NULL DEFAULT '' COMMENT 'SEO标题',
   `seo_keywords` varchar(255) NOT NULL DEFAULT '' COMMENT 'SEO关键词',
   `seo_description` varchar(255) NOT NULL DEFAULT '' COMMENT 'SEO描述',

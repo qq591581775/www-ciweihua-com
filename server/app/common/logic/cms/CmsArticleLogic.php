@@ -12,6 +12,7 @@ use app\common\enum\cms\CmsStatusEnum;
 use app\common\enum\YesNoEnum;
 use app\common\exception\BusinessException;
 use app\common\model\cms\CmsArticle;
+use app\common\model\cms\CmsContent;
 use app\common\model\cms\CmsTagMap;
 use app\common\model\cms\CmsCategory;
 use app\common\model\cms\CmsComment;
@@ -141,6 +142,7 @@ class CmsArticleLogic extends BaseLogic
         }
 
         $data                  = $article->toArray();
+        $data['content']       = (string) (CmsContent::where('article_id', (int) $data['id'])->value('content') ?? '');
         $data['category_name'] = $data['category']['name'] ?? '';
         $data['click_count']   = (int) $data['click_virtual'] + (int) $data['click_actual'];
         // 与列表同口径：只数已通过审核的评论，否则详情页比列表多几条，看着像数据对不上
@@ -295,6 +297,8 @@ class CmsArticleLogic extends BaseLogic
         }
 
         $data                  = self::toFrontRow($article->toArray());
+        // 正文只在 cms_content：列表查询不带，详情才补一次
+        $data['content']       = (string) (CmsContent::where('article_id', $articleId)->value('content') ?? '');
         // 与列表同口径：只数已通过审核的评论，否则详情页比列表多几条，看着像数据对不上
         $data['comment_count'] = CmsComment::where('article_id', $articleId)
             ->where('audit_status', CmsAuditStatusEnum::PASSED->value)
@@ -384,6 +388,10 @@ class CmsArticleLogic extends BaseLogic
         self::assertSlugUnique($data['slug'] ?? null);
 
         $article = CmsArticle::create($data);
+        CmsContent::saveContent(
+            (int) $article->id,
+            HtmlSanitizerService::clean((string) ($params['content'] ?? ''))
+        );
 
         $tagIds = isset($params['tag_ids']) ? (array) $params['tag_ids'] : [];
         CmsTagLogic::syncArticleTags((int) $article->id, $tagIds);
@@ -410,6 +418,13 @@ class CmsArticleLogic extends BaseLogic
         self::assertSlugUnique($data['slug'] ?? null, (int) $params['id']);
 
         $article->save($data);
+        // 正文单独成表：只有请求里带了 content 才写，避免改状态时把正文覆盖成空
+        if (array_key_exists('content', $params)) {
+            CmsContent::saveContent(
+                (int) $params['id'],
+                HtmlSanitizerService::clean((string) $params['content'])
+            );
+        }
 
         if (isset($params['tag_ids'])) {
             CmsTagLogic::syncArticleTags((int) $params['id'], (array) $params['tag_ids']);
@@ -439,6 +454,8 @@ class CmsArticleLogic extends BaseLogic
         // 先取 slug：文章删除后就查不到旧别名，slug 目录会残留成可访问的孤儿页
         $slugs = CmsArticle::whereIn('id', $ids)->column('slug', 'id');
         CmsArticle::destroy($ids);
+        // 正文随文章物理删除，别在正文表里留孤儿行
+        CmsContent::whereIn('article_id', $ids)->delete();
 
         foreach ($ids as $id) {
             SeoSnapshotService::removeArticle((int) $id, (string) ($slugs[$id] ?? ''));
@@ -747,7 +764,6 @@ class CmsArticleLogic extends BaseLogic
             'slug'            => self::normalizeSlug((string) ($params['slug'] ?? '')),
             'description'     => trim((string) ($params['description'] ?? '')),
             'image'           => SysFileLogic::setFileUrl(trim((string) ($params['image'] ?? ''))),
-            'content'         => HtmlSanitizerService::clean((string) ($params['content'] ?? '')),
             'author'          => trim((string) ($params['author'] ?? '')),
             'link_url'        => trim((string) ($params['link_url'] ?? '')),
             'is_top'          => (int) ($params['is_top'] ?? YesNoEnum::NO->value),
