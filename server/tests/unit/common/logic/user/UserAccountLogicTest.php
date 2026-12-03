@@ -43,7 +43,6 @@ class UserAccountLogicTest extends TestCase
             'account'  => $account,
             'password' => '123456',
             'terminal' => TerminalEnum::WEB->value,
-            'agreement_consent' => 1,
         ]);
 
         // 注册页注册成功后引导去登录，后端不应提前签发登录令牌、也不应记登录日志
@@ -56,34 +55,8 @@ class UserAccountLogicTest extends TestCase
         $this->assertSame(0, UserLog::where('user_id', $user->id)->where('type', UserLogTypeEnum::LOGIN->value)->count());
         $this->assertSame($account, (string) UserLog::where('user_id', $user->id)->value('username'));
 
-        // 注册勾选协议后，服务端要为每个启用中的协议落一条 register 同意记录；
-        // 站点没有启用中的协议时（协议开关关闭、协议表为空），不产生同意记录，跳过该断言。
-        $enabled = 1 === (int) config('login.login_agreement', 0)
-            ? (int) \app\common\model\cms\CmsAgreementVersion::where('status', 1)->count()
-            : 0;
-        if ($enabled > 0) {
-            $consents = \app\common\model\cms\CmsAgreementConsent::where('user_id', (int) $user->id)
-                ->where('scene', 'register')
-                ->count();
-            $this->assertGreaterThanOrEqual(1, $consents);
-        }
     }
 
-    public function testRegisterWithoutAgreementThrows(): void
-    {
-        // 强制开启协议开关，验证未勾选同意时注册被拦截
-        \think\facade\Config::set(['login' => ['login_agreement' => 1]], null);
-
-        $this->expectException(BusinessException::class);
-        $this->expectExceptionMessage('请先阅读并同意用户协议与隐私协议');
-
-        (new UserAccountLogic())->register([
-            'account'  => 'reg_' . substr(uniqid(), -6),
-            'password' => '123456',
-            'terminal' => 'web',
-            'terminal' => TerminalEnum::WEB->value,
-        ]);
-    }
 
     public function testLoginWithPasswordSucceeds(): void
     {

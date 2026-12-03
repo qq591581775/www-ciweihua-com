@@ -95,24 +95,8 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="更新时间" width="180" prop="update_time" />
-                <el-table-column label="操作" width="250" fixed="right">
+                <el-table-column label="操作" width="150" fixed="right">
                     <template #default="{ row }">
-                        <el-button
-                            v-perms="['cms.agreementVersion/lists']"
-                            type="primary"
-                            link
-                            @click="handleVersion(row)"
-                        >
-                            版本
-                        </el-button>
-                        <el-button
-                            v-perms="['cms.agreementConsent/lists']"
-                            type="primary"
-                            link
-                            @click="handleConsent(row)"
-                        >
-                            同意记录
-                        </el-button>
                         <el-button
                             v-perms="['cms.category/edit']"
                             type="primary"
@@ -141,8 +125,6 @@
             @success="handleEditSuccess"
             @close="showEdit = false"
         />
-        <version-drawer v-if="showVersion" ref="versionRef" />
-        <consent-drawer v-if="showConsent" ref="consentRef" />
     </div>
 </template>
 
@@ -157,9 +139,7 @@ import {
 } from '@/api/cms/category'
 import { usePaging } from '@/hooks/usePaging'
 import feedback from '@/utils/feedback'
-import ConsentDrawer from './consent.vue'
 import EditPopup from './edit.vue'
-import VersionDrawer from './version.vue'
 
 const statCards = [
     { key: 'total', label: '协议总数' },
@@ -176,10 +156,6 @@ interface DictOption {
 
 const showEdit = ref(false)
 const editRef = shallowRef<InstanceType<typeof EditPopup>>()
-const showVersion = ref(false)
-const versionRef = shallowRef<InstanceType<typeof VersionDrawer>>()
-const showConsent = ref(false)
-const consentRef = shallowRef<InstanceType<typeof ConsentDrawer>>()
 const rebuildLoading = ref(false)
 const statusOptions = ref<DictOption[]>([])
 
@@ -243,17 +219,6 @@ const handleEdit = async (row: any) => {
     await editRef.value?.getDetail(row.id)
 }
 
-const handleVersion = async (row: any) => {
-    showVersion.value = true
-    await nextTick()
-    versionRef.value?.open(row)
-}
-
-const handleConsent = async (row: any) => {
-    showConsent.value = true
-    await nextTick()
-    consentRef.value?.open(row)
-}
 
 const handleRebuildSeo = async () => {
     rebuildLoading.value = true

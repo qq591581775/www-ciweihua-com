@@ -114,39 +114,6 @@ CREATE TABLE `cms_ad_position` (
   UNIQUE KEY `uk_code` (`code`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容广告位';
-CREATE TABLE `cms_agreement_consent` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `user_id` int unsigned NOT NULL DEFAULT '0' COMMENT '用户ID',
-  `category_id` int unsigned NOT NULL DEFAULT '0' COMMENT '协议栏目ID',
-  `version_id` int unsigned NOT NULL DEFAULT '0' COMMENT '协议版本ID',
-  `version` varchar(32) NOT NULL DEFAULT '' COMMENT '版本号',
-  `scene` varchar(16) NOT NULL DEFAULT 'view' COMMENT '场景: [register=注册 view=协议页]',
-  `terminal` varchar(16) NOT NULL DEFAULT 'web' COMMENT '终端: [web wap]',
-  `ip` varchar(45) NOT NULL DEFAULT '' COMMENT '客户端IP',
-  `user_agent` varchar(255) NOT NULL DEFAULT '' COMMENT '客户端UA',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_user_category_version_scene` (`user_id`,`category_id`,`version_id`,`scene`),
-  KEY `idx_category_version` (`category_id`,`version_id`),
-  KEY `idx_scene_time` (`scene`,`create_time`),
-  KEY `idx_user` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='协议同意记录';
-CREATE TABLE `cms_agreement_version` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `category_id` int unsigned NOT NULL DEFAULT '0' COMMENT '协议栏目ID',
-  `version` varchar(32) NOT NULL DEFAULT '' COMMENT '版本号',
-  `title` varchar(90) NOT NULL DEFAULT '' COMMENT '版本标题',
-  `summary` varchar(255) NOT NULL DEFAULT '' COMMENT '版本说明',
-  `content` mediumtext COMMENT '版本正文',
-  `effective_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '生效时间',
-  `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态: [1=已发布 0=草稿 2=已归档]',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_category_version` (`category_id`,`version`),
-  KEY `idx_category_status` (`category_id`,`status`),
-  KEY `idx_effective_time` (`effective_time`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='协议版本';
 CREATE TABLE `cms_article` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `cid` int unsigned NOT NULL DEFAULT '0' COMMENT '所属栏目ID',
@@ -867,7 +834,6 @@ INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `crea
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (46,'default_image','user_avatar','static/image/default_avatar.png','file','用户默认头像','2026-10-28 18:15:13','2026-10-30 18:40:06');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (48,'login','login_way','[\"1\",\"2\"]','json','登录方式','2026-10-28 18:15:13','2026-10-30 18:40:06');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (49,'login','coerce_mobile','0','int','强制绑定手机','2026-10-28 18:15:13','2026-10-30 21:55:48');
-INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (50,'login','login_agreement','1','int','政策协议','2026-10-28 18:15:13','2026-10-30 18:40:06');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (54,'sms','sign','Movesay','text','短信签名','2026-10-30 09:49:58','2026-10-30 18:40:06');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (55,'sms','templates','{}','json','场景模板','2026-10-30 09:49:58','2026-10-30 18:40:06');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (62,'web','web_favicon','favicon.ico','file','网页端图标','2026-10-30 21:56:43','2026-10-31 22:25:14');

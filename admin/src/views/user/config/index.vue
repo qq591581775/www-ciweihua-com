@@ -31,10 +31,6 @@
                     <el-switch v-model="formData.coerce_mobile" :active-value="1" :inactive-value="0" />
                     <div class="form-tips ml-3">开启后用户需绑定手机号才能使用完整功能</div>
                 </el-form-item>
-                <el-form-item label="登录政策协议">
-                    <el-switch v-model="formData.login_agreement" :active-value="1" :inactive-value="0" />
-                    <div class="form-tips ml-3">开启后登录页展示服务协议与隐私政策</div>
-                </el-form-item>
             </el-form>
         </el-card>
     </div>
@@ -48,8 +44,7 @@ const saving = ref(false)
 const formData = reactive({
     user_avatar: '',
     gift_score: 0,
-    coerce_mobile: 0,
-    login_agreement: 1
+    coerce_mobile: 0
 })
 
 const getData = async () => {

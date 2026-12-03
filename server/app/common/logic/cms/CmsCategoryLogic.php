@@ -254,11 +254,6 @@ class CmsCategoryLogic extends BaseLogic
         $row = $category->toArray();
         $row['content'] = HtmlSanitizerService::clean((string) ($row['content'] ?? ''));
 
-        $version = CmsAgreementVersionLogic::latestPublished((int) $category->id);
-        if (empty($version)) {
-            // 历史协议没有版本表记录时补一条基线，保证前台与同意记录都有稳定的版本标识
-            $version = CmsAgreementVersionLogic::ensureBaseline($category);
-        }
 
         if (!empty($version)) {
             $row['version_id']     = (int) $version['id'];
@@ -282,9 +277,6 @@ class CmsCategoryLogic extends BaseLogic
     public static function add(array $params): array
     {
         $category = CmsCategory::create(self::writeData($params));
-        if (CmsCategoryTypeEnum::AGREEMENT->value === (string) $category->type) {
-            CmsAgreementVersionLogic::syncFromCategory($category);
-        }
         SeoSnapshotService::syncCategory((int) $category->id);
 
         return ['id' => (int) $category->id];
@@ -309,10 +301,6 @@ class CmsCategoryLogic extends BaseLogic
 
         $category->save($data);
 
-        // 协议正文每次实际变化都落一个版本；只改名称/SEO 不产生新版本
-        if (CmsCategoryTypeEnum::AGREEMENT->value === (string) $data['type']) {
-            CmsAgreementVersionLogic::syncFromCategory($category);
-        }
         SeoSnapshotService::syncCategory((int) $category->id);
 
         return true;

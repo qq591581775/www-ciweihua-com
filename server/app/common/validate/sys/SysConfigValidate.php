@@ -101,7 +101,7 @@ class SysConfigValidate extends BaseValidate
      */
     public function sceneUser(): self
     {
-        return $this->only(['user_avatar', 'coerce_mobile', 'login_agreement']);
+        return $this->only(['user_avatar', 'coerce_mobile']);
     }
 
     /**

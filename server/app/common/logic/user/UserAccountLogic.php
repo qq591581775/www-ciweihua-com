@@ -10,7 +10,6 @@ use app\common\enum\sys\SmsSceneEnum;
 use app\common\enum\user\UserLoginSceneEnum;
 use app\common\enum\user\UserLogTypeEnum;
 use app\common\enum\TerminalEnum;
-use app\common\logic\cms\CmsAgreementConsentLogic;
 use app\common\enum\YesNoEnum;
 use app\common\exception\BusinessException;
 use app\common\logic\sys\SysFileLogic;
@@ -36,11 +35,6 @@ class UserAccountLogic extends \app\BaseLogic
      */
     public function register(array $params)
     {
-        // 协议开关开启时，注册必须带上「已阅读并同意」，不能只靠前端勾选
-        if (1 === (int) config('login.login_agreement', 0) && 1 !== (int) ($params['agreement_consent'] ?? 0)) {
-            throw new BusinessException('请先阅读并同意用户协议与隐私协议');
-        }
-
         Db::startTrans();
 
         try {
@@ -62,14 +56,6 @@ class UserAccountLogic extends \app\BaseLogic
             ];
 
             $user = User::create($payload);
-
-            // 协议开关开启时，注册成功即按当前所有启用协议落同意记录，事后可追溯到具体版本
-            if (1 === (int) config('login.login_agreement', 0)) {
-                CmsAgreementConsentLogic::recordRegister(
-                    (int) $user->id,
-                    'wap' === $terminal->dir() ? 'wap' : 'web'
-                );
-            }
 
             event('UserRegister', new UserRegisterEvent($user->id, $terminal->value, []));
 

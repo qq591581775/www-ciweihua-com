@@ -21,7 +21,6 @@ class UserConfigHttpTest extends HttpTestCase
         $this->assertArrayHasKey('user_avatar', $response['data']);
         $this->assertArrayHasKey('gift_score', $response['data']);
         $this->assertArrayHasKey('coerce_mobile', $response['data']);
-        $this->assertArrayHasKey('login_agreement', $response['data']);
     }
 
     public function testSetUserConfigRejectsInvalidValue(): void

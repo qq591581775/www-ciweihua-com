@@ -89,39 +89,6 @@ class CmsAgreementHttpTest extends HttpTestCase
         $this->assertFailed($duplicate);
     }
 
-    public function testVersionAndConsentEndpoints(): void
-    {
-        $slug = 'endpoint-agreement-' . uniqid();
-        $add = $this->post('/adminapi/cms.category/add', [
-            'name'    => '接口测试协议',
-            'type'    => CmsCategoryTypeEnum::AGREEMENT->value,
-            'slug'    => $slug,
-            'content' => '<p>接口正文</p>',
-            'status'  => 1,
-        ]);
-        $this->assertSuccess($add);
-        $id = (int) $add['data']['id'];
-
-        $versions = $this->get('/adminapi/cms.agreementVersion/lists', ['category_id' => $id]);
-        $this->assertSuccess($versions);
-        $this->assertSame(1, (int) $versions['data']['count']);
-        $this->assertSame('1.0', (string) $versions['data']['lists'][0]['version']);
-
-        $detail = $this->get('/adminapi/cms.agreementVersion/detail', [
-            'id' => (int) $versions['data']['lists'][0]['id'],
-        ]);
-        $this->assertSuccess($detail);
-        $this->assertStringContainsString('接口正文', (string) $detail['data']['content']);
-
-        $consentStat = $this->get('/adminapi/cms.agreementConsent/stat', ['category_id' => $id]);
-        $this->assertSuccess($consentStat);
-        $this->assertSame(0, (int) $consentStat['data']['total']);
-
-        $seoStat = $this->get('/adminapi/cms.seo/stat');
-        $this->assertSuccess($seoStat);
-        $this->assertArrayHasKey('articles', $seoStat['data']);
-        $this->assertArrayHasKey('sitemap', $seoStat['data']);
-    }
 
     public function testArticleChannelIgnoresSlug(): void
     {

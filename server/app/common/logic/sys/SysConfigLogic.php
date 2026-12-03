@@ -105,7 +105,6 @@ class SysConfigLogic extends BaseLogic
         'user_avatar'     => ['default_image', 'user_avatar', '/static/image/default_avatar.png'],
         'gift_score'      => ['register', 'gift_score', 0],
         'coerce_mobile'   => ['login', 'coerce_mobile', 0],
-        'login_agreement' => ['login', 'login_agreement', 1],
     ];
 
     /**

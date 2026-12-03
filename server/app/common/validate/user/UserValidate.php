@@ -48,7 +48,6 @@ class UserValidate extends \app\BaseValidate
         'value'               => 'require',
         'status'              => 'require|in:0,1',
         'account'             => 'require|length:3,64',
-        'agreement_consent'   => 'in:0,1',
         'code'                => 'require',
         'remark'              => 'max:128',
         'terminal'            => 'require|checkTerminal',
@@ -227,11 +226,10 @@ class UserValidate extends \app\BaseValidate
      */
     public function sceneRegister(): self
     {
-        return $this->only(['terminal', 'account', 'password', 'password_confirm', 'agreement_consent'])
+        return $this->only(['terminal', 'account', 'password', 'password_confirm'])
             ->append('account', 'require|length:3,12|checkAccount|regex:register')
             ->append('password', 'require|length:6,20|regex:password')
             ->append('password_confirm', 'require|confirm')
-            ->append('agreement_consent', 'in:0,1')
         ;
     }
 

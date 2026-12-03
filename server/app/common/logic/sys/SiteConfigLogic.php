@@ -30,7 +30,6 @@ class SiteConfigLogic extends BaseLogic
             'login'          => [
                 'login_way'       => config('login.login_way', config('login.login_way')),
                 'coerce_mobile'   => config('login.coerce_mobile', config('login.coerce_mobile')),
-                'login_agreement' => config('login.login_agreement', config('login.login_agreement')),
             ],
             // 站点信息（网页端取 web 组，手机端取 wap 组，两者都不再退回后台那套）
             'website'        => [
