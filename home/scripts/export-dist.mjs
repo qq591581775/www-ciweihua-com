@@ -29,5 +29,11 @@ async function normalizeDirectory(directory) {
 
 await rm(DIST_DIR, { recursive: true, force: true })
 await cp('.output/public', DIST_DIR, { recursive: true })
+
+// export 会清空 www/，站点根自己的忽略项在这里重建
+await writeFile(
+  join(DIST_DIR, '.gitignore'),
+  '# www/ 站点根：产物入库，仅忽略运行期生成的文件\n.deploy-status\n.well-known/\n',
+)
 const normalized = await normalizeDirectory(DIST_DIR)
 console.log(`www exported: ${normalized} timestamped text files normalized`)
