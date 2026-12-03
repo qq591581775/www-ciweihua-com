@@ -1,4 +1,4 @@
-import { cp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const DIST_DIR = '../www'
@@ -27,7 +27,13 @@ async function normalizeDirectory(directory) {
   return normalized
 }
 
-await rm(DIST_DIR, { recursive: true, force: true })
+// www 同时承载后台产物与 PHP 入口，只清前台自己的产物
+const KEEP = new Set(['admin', 'index.php', 'router.php', 'static', 'uploads', '.well-known', '.deploy-status', '.gitignore'])
+await mkdir(DIST_DIR, { recursive: true })
+for (const entry of await readdir(DIST_DIR)) {
+  if (KEEP.has(entry)) continue
+  await rm(join(DIST_DIR, entry), { recursive: true, force: true })
+}
 await cp('.output/public', DIST_DIR, { recursive: true })
 
 // export 会清空 www/，站点根自己的忽略项在这里重建
