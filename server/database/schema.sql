@@ -223,23 +223,6 @@ CREATE TABLE `cms_link` (
   KEY `idx_group` (`group_name`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容友情链接';
-CREATE TABLE `cms_nav` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `position` varchar(20) NOT NULL DEFAULT 'header' COMMENT '位置: [header=头部 footer=底部]',
-  `pid` int unsigned NOT NULL DEFAULT '0' COMMENT '父级ID，0=顶级',
-  `type` varchar(20) NOT NULL DEFAULT 'link' COMMENT '类型: [link=链接 group=分组]',
-  `name` varchar(60) NOT NULL DEFAULT '' COMMENT '名称',
-  `url` varchar(255) NOT NULL DEFAULT '' COMMENT '链接地址',
-  `icon` varchar(60) NOT NULL DEFAULT '' COMMENT '图标',
-  `target` varchar(20) NOT NULL DEFAULT '_self' COMMENT '打开方式: [_self=当前窗口 _blank=新窗口]',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态: [1=显示 0=隐藏]',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`),
-  KEY `idx_position_pid` (`position`, `pid`),
-  KEY `idx_status` (`status`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='站点导航';
 CREATE TABLE `cms_tag` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `name` varchar(60) NOT NULL DEFAULT '' COMMENT '标签名称',
@@ -852,28 +835,3 @@ INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `crea
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (102,'admin','favicon','/favicon.ico','file','平台后台图标','2026-11-15 08:18:35','2026-11-15 08:18:35');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (103,'sms','default','aliyun','text','发送通道','2026-11-15 08:18:35','2026-11-15 08:18:35');
 INSERT INTO `sys_config` (`id`, `group`, `name`, `value`, `type`, `title`, `create_time`, `update_time`) VALUES (104,'web','name','动说科技','text','网站名称','2026-11-15 08:18:35','2026-11-15 08:18:35');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `notice`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (152,50,'C','导航管理','','cms.nav/lists','头部与底部导航统一在这里维护；头部为平铺链接，底部用「分组」做栏目标题，再在分组下挂链接。排序值小的在前，隐藏后前台不显示。',0,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `notice`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (153,152,'A','新增','','cms.nav/add','',0,0,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `notice`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (154,152,'A','编辑','','cms.nav/edit','',0,0,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `notice`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (155,152,'A','删除','','cms.nav/delete','',0,0,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `notice`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (156,152,'A','更新字段','','cms.nav/update','',0,0,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (1,'header',0,'link','首页','/','','_self',1,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (2,'header',0,'link','产品','/products','','_self',2,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (3,'header',0,'link','服务','/services','','_self',3,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (4,'header',0,'link','案例','/cases','','_self',4,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (5,'header',0,'link','资讯','/news','','_self',5,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (6,'header',0,'link','活动','/events','','_self',6,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (7,'header',0,'link','联系','/contact','','_self',7,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (8,'footer',0,'group','产品与服务','','','_self',1,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (9,'footer',0,'group','关于与资讯','','','_self',2,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (10,'footer',0,'group','支持与协议','','','_self',3,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (11,'footer',8,'link','产品','/products','','_self',1,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (12,'footer',8,'link','服务','/services','','_self',2,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (13,'footer',8,'link','案例','/cases','','_self',3,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (14,'footer',9,'link','关于我们','/about','','_self',1,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (15,'footer',9,'link','资讯','/news','','_self',2,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (16,'footer',9,'link','活动','/events','','_self',3,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (17,'footer',10,'link','联系我们','/contact','','_self',1,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (18,'footer',10,'link','服务条款','/terms','','_self',2,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (19,'footer',10,'link','隐私政策','/privacy','','_self',3,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
-INSERT INTO `cms_nav` (`id`, `position`, `pid`, `type`, `name`, `url`, `icon`, `target`, `sort`, `status`, `create_time`, `update_time`) VALUES (20,'footer',10,'link','Cookie 政策','/cookie','','_self',4,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');

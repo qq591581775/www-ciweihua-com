@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace app\common\logic\sys;
 
 use app\BaseLogic;
-use app\common\logic\cms\CmsNavLogic;
 
 /**
  * 站点配置.
@@ -58,8 +57,6 @@ class SiteConfigLogic extends BaseLogic
             // 底部导航与配色：移动端内置，接口只做下发给尚未升级的旧客户端
             'tabbar'         => self::tabbar(),
             'style'          => self::getStyle(),
-            // 站点导航（头部/底部菜单）：后台「内容 → 导航管理」维护
-            'nav'            => CmsNavLogic::frontList(),
             // 站点统计（网页端埋点）
             'siteStatistics' => [
                 'clarity_code' => config('siteStatistics.clarity_code'),
