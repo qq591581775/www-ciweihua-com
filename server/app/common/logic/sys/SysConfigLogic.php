@@ -369,7 +369,6 @@ class SysConfigLogic extends BaseLogic
             ['label' => '用户总数', 'model' => \app\common\model\user\User::class],
             ['label' => '文章总数', 'model' => \app\common\model\cms\CmsArticle::class],
             ['label' => '评论总数', 'model' => \app\common\model\cms\CmsComment::class],
-            ['label' => '留言总数', 'model' => \app\common\model\cms\CmsGuestbook::class],
         ];
 
         $items = [];

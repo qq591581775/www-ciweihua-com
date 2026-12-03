@@ -194,19 +194,6 @@ CREATE TABLE `cms_comment` (
   KEY `idx_article_id` (`article_id`) USING BTREE,
   KEY `idx_pid` (`pid`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容评论';
-CREATE TABLE `cms_guestbook` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `name` varchar(60) NOT NULL DEFAULT '' COMMENT '留言人',
-  `contact` varchar(120) NOT NULL DEFAULT '' COMMENT '联系方式',
-  `content` varchar(1000) NOT NULL DEFAULT '' COMMENT '留言内容',
-  `reply` varchar(1000) NOT NULL DEFAULT '' COMMENT '回复内容',
-  `reply_time` datetime DEFAULT NULL COMMENT '回复时间',
-  `status` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '状态: [0=待回复 1=已回复]',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`),
-  KEY `idx_status` (`status`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容留言板';
 CREATE TABLE `cms_link` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `name` varchar(60) NOT NULL DEFAULT '' COMMENT '站点名称',
@@ -569,10 +556,6 @@ INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `i
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (68,67,'A','删除','','cms.comment/delete',0,0,'2026-11-03 18:25:36','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (69,67,'A','审核','','cms.comment/audit',0,0,'2026-11-03 18:25:36','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (70,67,'A','详情','','cms.comment/detail',0,0,'2026-11-03 18:25:36','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (71,50,'C','留言板','','cms.guestbook/lists',0,1,'2026-11-15 00:00:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (72,71,'A','删除','','cms.guestbook/delete',0,0,'2026-11-15 00:00:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (73,71,'A','回复','','cms.guestbook/reply',0,0,'2026-11-15 00:00:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (74,71,'A','详情','','cms.guestbook/detail',0,0,'2026-11-15 00:00:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (75,50,'C','广告位管理','','cms.adPosition/lists',0,1,'2026-11-15 00:00:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (76,75,'A','删除','','cms.adPosition/delete',0,0,'2026-11-15 00:00:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (77,75,'A','编辑','','cms.adPosition/edit',0,0,'2026-11-15 00:00:00','2026-11-15 13:58:39');
@@ -702,10 +685,6 @@ INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,67);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,68);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,69);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,70);
-INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,71);
-INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,72);
-INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,73);
-INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,74);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,75);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,76);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,77);
