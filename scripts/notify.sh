@@ -37,33 +37,34 @@ if [ -z "$DINGTALK_WEBHOOK" ] && [ -n "$DINGTALK_TOKEN" ]; then
 fi
 
 # 不带参数时按状态文件生成消息
+if [ -z "${DEPLOY_ERROR:-}" ] && [ -f "$ROOT/.deploy-error" ]; then
+  DEPLOY_ERROR="$(head -c 400 "$ROOT/.deploy-error" | tr '\n' ' ')"
+fi
+
 if [ -z "$TEXT" ] && [ -f "$STATUS_FILE" ]; then
   STATE="$(awk 'NR==1{print $1}' "$STATUS_FILE" 2>/dev/null || true)"
   HASH="$(awk 'NR==1{print $2}' "$STATUS_FILE" 2>/dev/null || true)"
   DURATION="$(awk 'NR==1{print $NF}' "$STATUS_FILE" 2>/dev/null || true)"
   case "$DURATION" in ''|*[!0-9]*) DURATION="" ;; esac
-  BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+  BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
   SUBJECT="$(git -C "$ROOT" log -1 --format='%s' 2>/dev/null || true)"
-  META="${SITE_NAME:-$SITE_LABEL} ｜ 分支 ${BRANCH}"
-  [ -n "$DURATION" ] && META="$META ｜ 耗时 ${DURATION} 秒"
+  META="分支：${BRANCH}"
+  [ -n "$DURATION" ] && META="${META} ｜ 耗时：${DURATION} 秒"
   if [ "$STATE" = "1" ] || [ "$STATE" = "ok" ]; then
     NOTIFY_TITLE="${SITE_LABEL} 部署成功"
     TEXT="### ✅ ${SITE_LABEL} 部署成功
-
+项目：${SITE_NAME:-$SITE_LABEL}
 ${META}
-
-\`${HASH:-unknown}\` ${SUBJECT}
-
-[👉 打开站点](${SITE_URL})"
+提交：${HASH:-unknown} ${SUBJECT}
+[打开站点](${SITE_URL})"
   else
     NOTIFY_TITLE="${SITE_LABEL} 部署失败"
     TEXT="### 🚨 ${SITE_LABEL} 部署失败
-
+项目：${SITE_NAME:-$SITE_LABEL}
 ${META}
-
-\`${HASH:-unknown}\` ${SUBJECT}
-
-状态 ${STATE:-unknown} ｜ 请到宝塔「部署日志」排查"
+提交：${HASH:-unknown} ${SUBJECT}
+原因：${DEPLOY_ERROR:-请到宝塔「部署日志」查看详情}
+[打开站点](${SITE_URL})"
   fi
 fi
 

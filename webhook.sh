@@ -14,13 +14,20 @@ fi
 export SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
 
 # 部署：拉取 main、校验 www 产物、写入 www/.deploy-status
-bash scripts/deploy.sh
+DEPLOY_LOG="$(pwd)/.deploy.log"
+: >"$DEPLOY_LOG"
+bash scripts/deploy.sh 2>&1 | tee -a "$DEPLOY_LOG"
+DEPLOY_RC=${PIPESTATUS[0]}
 
 # 验证：部署成功时检查线上首页、关键页面与静态资源
-bash scripts/health-check.sh ||
+bash scripts/health-check.sh 2>&1 | tee -a "$DEPLOY_LOG"  ||
   echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
 
 # 通知：把本次部署结果推送到钉钉群
+if [ "${DEPLOY_RC:-0}" -ne 0 ]; then
+  DEPLOY_ERROR="$(grep -vE '^[[:space:]]*$' "$DEPLOY_LOG" | tail -n 2 | tr '\n' ' ' | cut -c1-200)"
+  export DEPLOY_ERROR
+fi
 bash scripts/notify.sh
 
 # 退出码跟随状态文件，便于面板记为成功或失败
