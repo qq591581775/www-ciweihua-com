@@ -25,7 +25,8 @@ bash scripts/health-check.sh 2>&1 | tee -a "$DEPLOY_LOG"  ||
 
 # 通知：把本次部署结果推送到钉钉群
 if [ "${DEPLOY_RC:-0}" -ne 0 ]; then
-  DEPLOY_ERROR="$(grep -vE '^[[:space:]]*$' "$DEPLOY_LOG" | tail -n 2 | tr '\n' ' ' | cut -c1-200)"
+  DEPLOY_ERROR="$(grep -iE '失败|错误|error|fatal|no such|cannot|permission denied|not found' "$DEPLOY_LOG" | grep -vE '^==>|跳过健康检查' | tail -n 1 | cut -c1-200)"
+  [ -z "$DEPLOY_ERROR" ] && DEPLOY_ERROR="$(grep -vE '^[[:space:]]*$' "$DEPLOY_LOG" | tail -n 1 | cut -c1-200)"
   export DEPLOY_ERROR
 fi
 bash scripts/notify.sh
