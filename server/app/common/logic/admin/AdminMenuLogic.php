@@ -147,7 +147,6 @@ class AdminMenuLogic extends BaseLogic
             'icon'       => 0 === (int) $params['pid'] ? ($params['icon'] ?? '') : '',
             'sort'       => $params['sort'],
             'url'        => $params['url']    ?? '',
-            'notice'     => $params['notice'] ?? '',
             'is_show'    => $params['is_show'],
         ]);
     }
@@ -168,7 +167,6 @@ class AdminMenuLogic extends BaseLogic
             'icon'       => 0 === (int) $params['pid'] ? ($params['icon'] ?? '') : '',
             'sort'       => $params['sort'],
             'url'        => $params['url']    ?? '',
-            'notice'     => $params['notice'] ?? '',
             'is_show'    => $params['is_show'],
         ]);
     }

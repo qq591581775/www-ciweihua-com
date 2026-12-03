@@ -1,29 +1,5 @@
 <template>
     <div>
-        <el-card v-if="noticeLines.length" class="!border-none mb-4" shadow="never">
-            <el-alert class="user-sub-notice" type="warning" :closable="false" show-icon>
-                <template #title>
-                    <div class="user-sub-notice-head">
-                        <span>温馨提示：</span>
-                        <!-- 收起态只露第一条（放不下就省略号截断）；展开后第一条让位给下面的全部条目 -->
-                        <span v-if="!noticeExpanded" class="user-sub-notice-brief">{{ noticeLines[0] }}</span>
-                        <a
-                            class="user-sub-notice-toggle"
-                            href="#"
-                            @click.prevent="noticeExpanded = !noticeExpanded"
-                        >
-                            {{ noticeExpanded ? '收起' : '展开' }}
-                            <icon :name="noticeExpanded ? 'el-icon-ArrowUp' : 'el-icon-ArrowDown'" :size="12" />
-                        </a>
-                    </div>
-                </template>
-                <template #default>
-                    <template v-if="noticeExpanded">
-                        <div v-for="(line, index) in noticeLines" :key="index">{{ line }}</div>
-                    </template>
-                </template>
-            </el-alert>
-        </el-card>
         <el-card v-show="showSearch" class="!border-none mb-4" shadow="never">
             <div class="user-sub-search">
                 <el-form class="mb-[-16px] user-sub-search-fields" :model="queryParams" :inline="true" label-width="100px">
@@ -225,20 +201,6 @@ type TableSize = 'large' | 'default' | 'small'
 // v3：最近活跃/过期时间合并成一个「times」栏，旧 v2 缓存的两个键作废（不留兼容 shim）
 const COLUMN_STORE_KEY = 'user-token-columns-v3'
 const SIZE_STORE_KEY = 'user-token-table-size'
-const NOTICE_STORE_KEY = 'user-token-notice'
-
-const route = useRoute()
-// 提示内容来自这条菜单的 admin_menu.notice（在「菜单管理」里改），一行一条；留空整块不渲染。
-// 菜单是登录时随 mySelf 下发、写进路由 meta 的，所以改完要重新登录或刷新页面才看得到。
-const noticeLines = computed(() =>
-    String((route.meta as any).notice ?? '')
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line !== '')
-)
-// 默认收起，只露第一条摘要；他手动展开过才记 localStorage
-const noticeExpanded = ref('1' === localStorage.getItem(NOTICE_STORE_KEY))
-watch(noticeExpanded, (val) => localStorage.setItem(NOTICE_STORE_KEY, val ? '1' : '0'))
 // 取值与配色档位均来自后端 TerminalEnum / UserTokenStatusEnum
 interface TokenOption {
     value: string | number

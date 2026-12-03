@@ -26,7 +26,6 @@ class AdminMenuValidate extends BaseValidate
         'icon'       => 'max:100',
         'sort'       => 'require|egt:0',
         'url'        => 'max:100',
-        'notice'     => 'max:1000',
         'is_show'    => 'require|in:0,1',
     ];
 

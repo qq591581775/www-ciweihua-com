@@ -55,7 +55,6 @@ export interface AdminMenuRoute {
     pid: number
     name: string
     url: string
-    notice: string
     icon: string
     type: string
     sort: string | number
@@ -161,7 +160,6 @@ export function createRouteRecord(
             title: route.name,
             perms: route.url,
             query: '',
-            notice: route.notice ?? '',
             icon: route.icon,
             type: route.type,
             sort: Number(route.sort) || 0

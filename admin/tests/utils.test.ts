@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { noticeStoreKey } from '@/config/storageKeys'
 import {
     addUnit,
     arrayToTree,
@@ -63,15 +62,5 @@ describe('utils/util 纯函数', () => {
         expect(tagType('error')).toBe('danger')
         expect(tagType('success')).toBe('success')
         expect(tagType('')).toBe('info')
-    })
-})
-
-describe('config/storageKeys', () => {
-    it('noticeStoreKey 按路由路径生成统一键名', () => {
-        expect(noticeStoreKey('/admin/sys/log')).toBe('admin-admin-sys-log-notice')
-        expect(noticeStoreKey('/admin/sys/log', 'notice-visible')).toBe(
-            'admin-admin-sys-log-notice-visible'
-        )
-        expect(noticeStoreKey('/admin/index')).toBe('admin-admin-index-notice')
     })
 })

@@ -17,7 +17,6 @@ use app\common\enum\admin\AdminMenuTypeEnum;
  * @property string $icon        菜单图标
  * @property int    $sort        菜单排序
  * @property string $url         权限地址（控制器/动作，如 admin.menu/lists）
- * @property string $notice      页面温馨提示；空=不显示；按行分隔，一行一条
  * @property int    $is_show     是否显示: 0=隐藏, 1=显示
  * @property string $create_time 创建时间
  * @property string $update_time 更新时间

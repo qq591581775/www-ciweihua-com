@@ -58,24 +58,6 @@
                         </div>
                     </div>
                 </el-form-item>
-                <el-form-item v-if="formData.type == MenuEnum.MENU" label="温馨提示" prop="notice">
-                    <div>
-                        <div class="flex-1">
-                            <el-input
-                                v-model="formData.notice"
-                                type="textarea"
-                                :rows="4"
-                                maxlength="1000"
-                                show-word-limit
-                                placeholder="留空则页面不显示提示条；一行一条"
-                            />
-                        </div>
-                        <div class="form-tips">
-                            填了才在该页面顶部显示「温馨提示」，一行一条（页面按换行拆条）；内容按纯文本渲染，写
-                            HTML 不会生效。改完需重新登录或刷新页面才生效。
-                        </div>
-                    </div>
-                </el-form-item>
                 <el-form-item
                     v-if="formData.type != MenuEnum.BUTTON"
                     label="状态"
@@ -139,8 +121,6 @@ const formData = reactive({
     sort: 0,
     //权限地址（后端验权 + 前端推导路由）
     url: '',
-    //页面温馨提示，空=不显示，一行一条
-    notice: '',
     //是否显示 0=隐藏，1=显示
     is_show: 1
 })

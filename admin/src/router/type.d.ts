@@ -8,7 +8,6 @@ declare module 'vue-router' {
         title?: string
         perms?: string
         query?: string
-        notice?: string
         icon?: string
         type?: string
         sort?: number

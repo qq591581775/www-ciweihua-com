@@ -71,71 +71,7 @@
 }
 .user-sub-search-toggle:active {
     color: var(--el-color-primary-dark-2);
-}
-/* 温馨提示条：标题行要占满整行才能把「收起/展开」推到最右边，
-   但 EP 的 .el-alert__content 只是 .el-alert(flex) 的普通子项、默认不 grow，宽度由内容决定，
-   所以这里显式 flex:1；min-width:0 是给摘要那段的省略号用的，不给它 flex 子项不会收缩。 */
-.user-sub-notice .el-alert__content {
-    flex: 1;
-    min-width: 0;
-}
-/* EP 的 .el-alert__title 默认 display:flex 横向排列，会把 head 与展开行挤成一行；
-   改为纵向块级，让 head 与展开行上下堆叠，收起/展开视觉一致。 */
-.user-sub-notice .el-alert__title {
-    display: block;
-}
-.user-sub-notice-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-width: 0;
-}
-.user-sub-notice-label {
-    flex: none;
-}
-/* 第一行 + 附加行的容器：占满剩余宽度，省略号作用在这上面 */
-.user-sub-notice-body {
-    flex: 1;
-    min-width: 0;
-}
-/* 收起态：第一行超出省略号截断 */
-.user-sub-notice-brief {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-/* 展开时第一行不再截断，允许自然换行 */
-.user-sub-notice-brief--expand {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-}
-/* 展开的附加行：与第一行同宽、同字号、同行高，整块换行自然堆叠 */
-.user-sub-notice-line {
-    line-height: 24px;
-}
-.user-sub-notice-toggle {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    gap: 2px;
-    margin-left: auto;
-    color: var(--el-color-primary);
-    font-size: var(--el-font-size-base);
-    line-height: 24px;
-    text-decoration: none;
-    cursor: pointer;
-    user-select: none;
-}
-.user-sub-notice-toggle:hover {
-    color: var(--el-color-primary-light-3);
-}
-.user-sub-notice-toggle:active {
-    color: var(--el-color-primary-dark-2);
-}
-.user-sub-num-range {
+}.user-sub-num-range {
     display: flex;
     align-items: center;
     width: 100%;
@@ -212,16 +148,8 @@
     display: flex;
     margin: 6px 0;
 }
-/* 温馨提示条：覆盖 element-plus 的 .el-alert--info 默认灰，换主色浅底 + 主色文字（更饱和的蓝）。
-   EP 组件样式是 unplugin 按需动态注入，加载顺序可能晚于本文件；同特异性按后者胜，
-   所以用 !important 强制覆盖默认变量，并抬高特异性到两重类（.user-sub-notice + .el-alert--info）。 */
-.el-alert.user-sub-notice.el-alert--info {
-    --el-alert-bg-color: var(--el-color-primary-light-9) !important;
-    --el-alert-text-color: var(--el-color-primary) !important;
-    --el-alert-title-color: var(--el-color-primary) !important;
-}
 
-/* 表格区域全屏：表格卡片固定铺满视口，盖住上方温馨提示/高级搜索区（只控制表格区域最大化）。
+/* 表格区域全屏：表格卡片固定铺满视口，盖住上方高级搜索区（只控制表格区域最大化）。
    由表格页的表格 el-card 绑定 .table-fullscreen 触发（list-toolbar 全屏按钮切换 app store 状态）。 */
 .table-fullscreen {
     position: fixed;

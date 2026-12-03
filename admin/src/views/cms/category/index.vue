@@ -8,30 +8,6 @@
                 </div>
             </div>
         </el-card>
-        <el-card v-if="noticeLines.length" class="!border-none mb-4" shadow="never">
-            <el-alert class="user-sub-notice" type="warning" :closable="false" show-icon>
-                <template #title>
-                    <div class="user-sub-notice-head">
-                        <span>温馨提示：</span>
-                        <!-- 收起态只露第一条（放不下就省略号截断）；展开后第一条让位给下面的全部条目 -->
-                        <span v-if="!noticeExpanded" class="user-sub-notice-brief">{{ noticeLines[0] }}</span>
-                        <a
-                            class="user-sub-notice-toggle"
-                            href="#"
-                            @click.prevent="noticeExpanded = !noticeExpanded"
-                        >
-                            {{ noticeExpanded ? '收起' : '展开' }}
-                            <icon :name="noticeExpanded ? 'el-icon-ArrowUp' : 'el-icon-ArrowDown'" :size="12" />
-                        </a>
-                    </div>
-                </template>
-                <template #default>
-                    <template v-if="noticeExpanded">
-                        <div v-for="(line, index) in noticeLines" :key="index">{{ line }}</div>
-                    </template>
-                </template>
-            </el-alert>
-        </el-card>
         <el-card v-show="showSearch" class="!border-none mb-4" shadow="never">
             <div class="user-sub-search">
                 <el-form
@@ -335,35 +311,6 @@ type TableSize = 'large' | 'default' | 'small'
 
 const COLUMN_STORE_KEY = 'cms-category-columns-v1'
 const SIZE_STORE_KEY = 'cms-category-table-size'
-const NOTICE_STORE_KEY = 'cms-category-notice'
-
-// 顶部汇总走 cms.category/stat，不受下面的筛选影响（列表页规范：统计与列表分离）
-const statCards = [
-    { key: 'total', label: '栏目总数' },
-    { key: 'show', label: '显示中' },
-    { key: 'occupied', label: '有文章的栏目' },
-    { key: 'articles', label: '文章总数' }
-] as const
-const stat = reactive<Record<string, number>>({})
-
-interface DictOption {
-    value: number | string
-    label: string
-    color: string
-}
-
-// 提示内容来自这条菜单的 admin_menu.notice（在「菜单管理」里改），一行一条；留空整块不渲染。
-// 菜单是登录时随 mySelf 下发、写进路由 meta 的，所以改完要重新登录或刷新页面才看得到。
-const route = useRoute()
-const noticeLines = computed(() =>
-    String((route.meta as any).notice ?? '')
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line !== '')
-)
-// 本页默认收起，只露第一条摘要；点过展开/收起后按记忆走
-const noticeExpanded = ref('1' === localStorage.getItem(NOTICE_STORE_KEY))
-watch(noticeExpanded, (val) => localStorage.setItem(NOTICE_STORE_KEY, val ? '1' : '0'))
 
 const tableRef = shallowRef<InstanceType<typeof ElTable>>()
 const editRef = shallowRef<InstanceType<typeof EditPopup>>()
