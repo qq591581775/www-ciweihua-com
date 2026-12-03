@@ -8,6 +8,6 @@ export default defineVitestConfig({
         domEnvironment: 'happy-dom',
       },
     },
-    include: ['test/**/*.spec.ts'],
+    include: ['tests/**/*.spec.ts'],
   },
 })

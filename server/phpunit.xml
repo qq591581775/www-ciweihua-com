@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory="runtime/phpunit.cache"
+         executionOrder="depends,defects"
+         failOnRisky="true"
+         failOnWarning="true">
+    <testsuites>
+        <!-- 单元测试：对应 app 各分层（logic / service / model / validate / enum） -->
+        <testsuite name="unit">
+            <directory>tests/unit</directory>
+        </testsuite>
+        <!-- 集成测试：按功能/领域划分，adminapi（B 端）与 api（C 端）分开 -->
+        <testsuite name="integration">
+            <directory>tests/integration</directory>
+        </testsuite>
+    </testsuites>
+    <!-- 覆盖率统计范围：仅在跑 coverage 相关参数时生效，不影响测试执行。
+         默认统计整个 app 业务代码（如需缩小范围可在此按目录/后缀过滤）。 -->
+    <source>
+        <include>
+            <directory suffix=".php">app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_DEBUG" value="true"/>
+        <!-- CLI 环境没有 redis 扩展：令牌缓存改用文件驱动，行为一致 -->
+        <env name="CACHE_DRIVER" value="file"/>
+    </php>
+</phpunit>
