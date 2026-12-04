@@ -161,6 +161,43 @@ ensure_app_prefix() {
 }
 
 [ -d "$REPO_ROOT/server/app/wxapi" ] && ensure_app_prefix wxapi
+# 部分站点上线时还没接过后端（如静态站后来加 server），伪静态里没有接口规则，
+# /adminapi 会被前端兜底吃掉返回 404 HTML。这里按 vhost 的 root 精确定位后补一条。
+ensure_api_prefix() {
+  local vhost_dir="/www/server/panel/vhost/nginx"
+  local rewrite_dir="/www/server/panel/vhost/rewrite"
+  [ -d "$vhost_dir" ] || return 0
+
+  local hit="" v
+  for v in "$vhost_dir"/*.conf; do
+    [ -f "$v" ] || continue
+    if grep -q "root $WEB_ROOT;" "$v" 2>/dev/null; then
+      hit="$(basename "$v" .conf)"
+      break
+    fi
+  done
+  [ -n "$hit" ] || return 0
+
+  local rw="$rewrite_dir/$hit.conf"
+  grep -q "adminapi" "$rw" 2>/dev/null && return 0
+
+  mkdir -p "$rewrite_dir"
+  cat >> "$rw" <<'NGX'
+
+# 后端接口（由部署脚本自动补齐）
+location ~ ^/(adminapi|api)/ {
+    try_files $uri /index.php?s=$uri&$args;
+}
+NGX
+
+  if nginx -t >/dev/null 2>&1; then
+    nginx -s reload >/dev/null 2>&1 && log "伪静态已补接口前缀"
+  else
+    log "WARN: 伪静态补充后 nginx 检测失败，请检查 $rw"
+  fi
+}
+
+ensure_api_prefix
 
 # ---------- 可选：服务器构建 ----------
 # 默认用仓库里的 www 产物；DEPLOY_BUILD=1 时在服务器重新构建（需要 Node）
