@@ -41,11 +41,6 @@
         <el-card class="!border-none" shadow="never">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="refreshPage">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
                     <el-button v-perms="['cms.category/add']" type="primary" @click="handleAdd()">
                         <template #icon><icon name="el-icon-Plus" /></template>
                         新增协议

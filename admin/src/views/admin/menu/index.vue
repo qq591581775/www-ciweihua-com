@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-3" shadow="never">
+        <el-card class="!border-none mb-3" shadow="never">
             <div class="user-sub-search">
                 <el-form class="mb-[-16px] user-sub-search-fields" :model="queryParams" :inline="true" label-width="100px">
                     <el-form-item class="user-sub-search-item" label="菜单名称">
@@ -41,11 +41,6 @@
         <el-card class="!border-none" shadow="never" :class="{ 'table-fullscreen': appStore.mainFullscreen }">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="user-sub-toolbar-left flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="getLists">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
                     <el-button v-perms="['menu/add']" type="primary" @click="handleAdd()">新增</el-button>
                     <el-button @click="handleExpand">展开/折叠</el-button>
                 </div>
@@ -56,10 +51,6 @@
                     :export-fetch-fun="apiMenuLists"
                     :export-params="queryParams"
                     :export-page-size="pager.size"
-                    v-model:quick-keyword="quickKeyword"
-                    quick-placeholder="菜单名称/权限地址"
-                    @quick-search="handleQuickSearch"
-                    @refresh="getLists"
                 />
             </div>
             <el-table
@@ -175,13 +166,6 @@ const queryParams = reactive({
     update_time_start: '',
     update_time_end: ''
 })
-
-// 快捷搜索：高级搜索隐藏时显示，回车把词写入 keyword 一并匹配菜单名称/权限地址
-const quickKeyword = ref('')
-const handleQuickSearch = () => {
-    queryParams.keyword = quickKeyword.value.trim()
-    applyFilter()
-}
 
 const { pager, getLists, resetParams } = usePaging({
     fetchFun: apiMenuLists,

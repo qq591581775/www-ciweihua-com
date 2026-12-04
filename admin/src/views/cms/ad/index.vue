@@ -8,7 +8,7 @@
                 </div>
             </div>
         </el-card>
-        <el-card v-show="showSearch" class="!border-none mb-4" shadow="never">
+        <el-card class="!border-none mb-4" shadow="never">
             <div class="user-sub-search">
                 <el-form
                     class="mb-[-16px] user-sub-search-fields"
@@ -54,22 +54,12 @@
         <el-card class="!border-none" shadow="never">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="user-sub-toolbar-left flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="refreshPage">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
                     <el-button v-perms="['cms.ad/add']" type="primary" @click="handleAdd">
                         <template #icon><icon name="el-icon-Plus" /></template>
                         新增广告
                     </el-button>
                 </div>
                 <div class="flex items-center space-x-2 shrink-0">
-                    <el-tooltip content="搜索" placement="top">
-                        <el-button circle @click="showSearch = !showSearch">
-                            <icon name="el-icon-Search" />
-                        </el-button>
-                    </el-tooltip>
                 </div>
             </div>
             <el-table class="user-sub-table" v-loading="loading" :data="lists">
@@ -154,7 +144,6 @@ const statCards = [
 const stat = reactive<Record<string, number>>({})
 const { getImageUrl } = useAppStore()
 
-const showSearch = ref(true)
 const showEdit = ref(false)
 const loading = ref(false)
 const lists = ref<any[]>([])

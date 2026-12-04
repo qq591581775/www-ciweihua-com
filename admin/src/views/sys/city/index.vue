@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-4" shadow="never">
+        <el-card class="!border-none mb-4" shadow="never">
             <div class="user-sub-search">
                 <el-form
                     class="mb-[-16px] user-sub-search-fields"
@@ -69,16 +69,6 @@
                     </el-button>
                 </div>
                 <div class="flex items-center space-x-2 shrink-0">
-                    <el-tooltip content="搜索" placement="top">
-                        <el-button circle @click="showSearch = !showSearch">
-                            <icon name="el-icon-Search" />
-                        </el-button>
-                    </el-tooltip>
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button circle @click="getLists">
-                            <icon name="el-icon-RefreshRight" />
-                        </el-button>
-                    </el-tooltip>
                 </div>
             </div>
             <el-table v-loading="pager.loading" :data="pager.lists">
@@ -138,7 +128,6 @@ import feedback from '@/utils/feedback'
 import EditPopup from './edit.vue'
 
 const editRef = shallowRef<InstanceType<typeof EditPopup>>()
-const showSearch = ref(true)
 const showEdit = ref(false)
 const searchExpanded = ref(true)
 

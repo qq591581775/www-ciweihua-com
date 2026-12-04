@@ -1,7 +1,7 @@
 <!-- 管理 > 操作日志 -->
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-3" shadow="never">
+        <el-card class="!border-none mb-3" shadow="never">
             <div class="user-sub-search">
                 <el-form class="mb-[-16px] user-sub-search-fields" :model="queryParams" :inline="true" label-width="100px">
                     <el-form-item class="user-sub-search-item" label="ID">
@@ -54,11 +54,6 @@
         <el-card class="!border-none" shadow="never" :class="{ 'table-fullscreen': appStore.mainFullscreen }">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="user-sub-toolbar-left flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="getLists">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
 
                     <el-button v-perms="['log/clear']" type="danger" plain @click="handleClear">
                         清空日志
@@ -71,10 +66,6 @@
                     :export-fetch-fun="apiLogLists"
                     :export-params="queryParams"
                     :export-page-size="pager.size"
-                    v-model:quick-keyword="quickKeyword"
-                    quick-placeholder="操作/访问链接/IP"
-                    @quick-search="handleQuickSearch"
-                    @refresh="getLists"
                 />
             </div>
             <el-table
@@ -207,13 +198,6 @@ const queryParams = reactive({
     sort_field: 'id',
     sort_order: 'desc'
 })
-
-// 快捷搜索：高级搜索隐藏时显示，回车把词写入 keyword 一并匹配操作/访问链接/IP
-const quickKeyword = ref('')
-const handleQuickSearch = () => {
-    queryParams.keyword = quickKeyword.value.trim()
-    resetPage()
-}
 
 const { pager, getLists, resetPage, resetParams } = usePaging({
     fetchFun: apiLogLists,

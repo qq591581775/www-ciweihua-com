@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-4" shadow="never">
+        <el-card class="!border-none mb-4" shadow="never">
             <div class="user-sub-search">
                 <el-form
                     class="mb-[-16px] user-sub-search-fields"
@@ -63,16 +63,6 @@
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="text-tx-secondary">每次投递都会留一条记录，站内通知即在此查看。</div>
                 <div class="flex items-center space-x-2 shrink-0">
-                    <el-tooltip content="搜索" placement="top">
-                        <el-button circle @click="showSearch = !showSearch">
-                            <icon name="el-icon-Search" />
-                        </el-button>
-                    </el-tooltip>
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button circle @click="getLists">
-                            <icon name="el-icon-RefreshRight" />
-                        </el-button>
-                    </el-tooltip>
                 </div>
             </div>
             <el-table v-loading="pager.loading" :data="pager.lists">
@@ -109,7 +99,6 @@
 import { apiSysNoticeLogLists } from '@/api/sys/noticeLog'
 import { usePaging } from '@/hooks/usePaging'
 
-const showSearch = ref(true)
 const searchExpanded = ref(true)
 
 const channelOptions = [

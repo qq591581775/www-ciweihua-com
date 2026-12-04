@@ -16,7 +16,7 @@ const modules = import.meta.glob([
 // 一级目录的路由路径与视图目录。菜单表不再存 paths/component，
 // 目录本身用菜单名称对应，子菜单按 url 的控制器名自动推导。
 const CATALOG_META: Record<string, { path: string; view: string }> = {
-    管理: { path: 'manage', view: 'admin' },
+    管理: { path: 'admin', view: 'admin' },
     用户: { path: 'user', view: 'user' },
     内容: { path: 'cms', view: 'cms' },
     应用: { path: 'app', view: '' },
@@ -32,7 +32,11 @@ const CATALOG_META: Record<string, { path: string; view: string }> = {
 // 少数页面无法只靠 url 推导：同一权限被多个菜单复用，或控制器名与页面目录不一致。
 // key = `${url}|${name}`，只保留这些例外；新增页面优先按「控制器名/index」约定命名。
 const ROUTE_OVERRIDES: Record<string, { path?: string; component?: string }> = {
-    'admin.admin/lists|管理员列表': { path: 'account', component: 'admin/account/index' },
+    'admin.admin/lists|管理员列表': { path: 'index', component: 'admin/index/index' },
+    'admin.role/lists|角色管理': { path: 'role', component: 'admin/role/index' },
+    'admin.menu/lists|菜单管理': { path: 'menu', component: 'admin/menu/index' },
+    'admin.log/lists|操作日志': { path: 'log', component: 'admin/log/index' },
+    'admin.token/lists|登录设备': { path: 'token', component: 'admin/token/index' },
     'cms.category/lists|协议管理': { path: 'agreement', component: 'cms/agreement/index' },
     'cms.category/lists|单页管理': { path: 'page', component: 'cms/page/index' },
     'cms.tag/lists|自动内联': { path: 'inline', component: 'cms/inline/index' },

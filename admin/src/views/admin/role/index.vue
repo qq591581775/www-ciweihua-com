@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-3" shadow="never">
+        <el-card class="!border-none mb-3" shadow="never">
             <div class="user-sub-search">
                 <el-form class="mb-[-16px] user-sub-search-fields" :model="queryParams" :inline="true" label-width="100px">
                     <el-form-item class="user-sub-search-item" label="ID">
@@ -31,11 +31,6 @@
         <el-card class="!border-none mb-3" shadow="never" :class="{ 'table-fullscreen': appStore.mainFullscreen }">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="user-sub-toolbar-left flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="getLists">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
                     <el-button v-perms="['role/add']" type="primary" @click="handleAdd">新增</el-button>
                     <el-button @click="handleExpand">展开/折叠</el-button>
                 </div>
@@ -46,10 +41,6 @@
                     :export-fetch-fun="apiRoleLists"
                     :export-params="queryParams"
                     :export-page-size="pager.size"
-                    v-model:quick-keyword="quickKeyword"
-                    quick-placeholder="名称/备注"
-                    @quick-search="handleQuickSearch"
-                    @refresh="getLists"
                 />
             </div>
             <el-table
@@ -145,13 +136,6 @@ let isExpand = false
 const showEdit = ref(false)
 const showAuth = ref(false)
 const showSearch = ref(true)
-
-// 快捷搜索：高级搜索隐藏时显示，回车把词写入 keyword 一并匹配名称/备注
-const quickKeyword = ref('')
-const handleQuickSearch = () => {
-    queryParams.keyword = quickKeyword.value.trim()
-    applyFilter()
-}
 
 // 状态开关 loading 行
 const statusLoading = ref<number | null>(null)

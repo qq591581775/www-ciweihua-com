@@ -40,11 +40,6 @@
         <el-card class="!border-none" shadow="never">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="refreshPage">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
                 </div>
                 <span class="text-sm text-tx-secondary">
                     标签名称就是正文里要匹配的关键词，建议用 2 个字以上的具体词

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-3" shadow="never">
+        <el-card class="!border-none mb-3" shadow="never">
             <div class="user-sub-search">
                 <el-form class="mb-[-16px] user-sub-search-fields" :model="queryParams" :inline="true" label-width="100px">
                     <el-form-item class="user-sub-search-item" label="ID">
@@ -65,11 +65,6 @@
         <el-card class="!border-none mb-3" shadow="never" :class="{ 'table-fullscreen': appStore.mainFullscreen }">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="user-sub-toolbar-left flex items-center flex-nowrap shrink-0">
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="getLists">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
                     <el-button v-perms="['admin/add']" type="primary" @click="handleAdd">新增</el-button>
                 </div>
                 <list-toolbar
@@ -79,10 +74,6 @@
                     :export-fetch-fun="apiAdminLists"
                     :export-params="queryParams"
                     :export-page-size="pager.size"
-                    v-model:quick-keyword="quickKeyword"
-                    quick-placeholder="用户名/手机号/邮箱"
-                    @quick-search="handleQuickSearch"
-                    @refresh="getLists"
                 />
             </div>
             <el-table
@@ -263,13 +254,6 @@ const showEdit = ref(false)
 // 绑定全局响应式 ref，主题设置切换后当前页立即联动（无需刷新）
 const showSearch = ref(true)
 const searchExpanded = ref(true)
-
-// 快捷搜索：高级搜索隐藏时显示，回车把词写入 keyword 一并匹配用户名/手机号/邮箱
-const quickKeyword = ref('')
-const handleQuickSearch = () => {
-    queryParams.keyword = quickKeyword.value.trim()
-    resetPage()
-}
 
 // 头像点击放大预览
 const avatarPreviewUrl = ref('')

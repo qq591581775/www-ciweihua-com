@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-card v-show="showSearch" class="!border-none mb-4" shadow="never">
+        <el-card class="!border-none mb-4" shadow="never">
             <div class="user-sub-search">
                 <el-form
                     class="mb-[-16px] user-sub-search-fields"
@@ -118,11 +118,6 @@
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="user-sub-toolbar-left flex items-center flex-nowrap shrink-0">
                     <!-- 左侧第一个 = 深色刷新钮，摆法照登录设备页（user/token/index.vue） -->
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button type="info" @click="getLists">
-                            <template #icon><icon name="el-icon-RefreshRight" /></template>
-                        </el-button>
-                    </el-tooltip>
 
 
                     <!-- 批量改分组：选项与筛选项同源（user.group/all，含停用项），
@@ -147,16 +142,6 @@
                     </el-select>
                 </div>
                 <div class="flex items-center space-x-2 shrink-0">
-                    <el-tooltip content="搜索" placement="top">
-                        <el-button circle @click="showSearch = !showSearch">
-                            <icon name="el-icon-Search" />
-                        </el-button>
-                    </el-tooltip>
-                    <el-tooltip content="刷新" placement="top">
-                        <el-button circle @click="getLists">
-                            <icon name="el-icon-RefreshRight" />
-                        </el-button>
-                    </el-tooltip>
                     <export-data
                         :fetch-fun="apiUserIndexLists"
                         :params="queryParams"
@@ -368,7 +353,6 @@ const COLUMN_STORE_KEY = 'user-index-columns-v8'
 const SIZE_STORE_KEY = 'user-index-table-size'
 
 const detailRef = shallowRef<InstanceType<typeof DetailDrawer>>()
-const showSearch = ref(true)
 const searchExpanded = ref(true)
 const selectedIds = ref<number[]>([])
 // 批量改归属的两个下拉：只承载选择，落库后立刻清空，不做持久值
