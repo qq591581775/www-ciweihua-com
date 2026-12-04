@@ -14,7 +14,7 @@ fi
 SCRIPTS_DIR="${SCRIPTS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 REPO_ROOT="${REPO_DIR:-$(cd "$SCRIPTS_DIR/.." && pwd)}"
 WEB_ROOT="${WEB_DIR:-$REPO_ROOT/www}"
-SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
+SITE_URL="${SITE_URL:-https://www.movesay.com/}"
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 DEPLOY_SHA="${DEPLOY_SHA:-}"
 DEPLOY_BUILD="${DEPLOY_BUILD:-0}"
@@ -105,6 +105,23 @@ SUBJECT="$(git log -1 --format='%s')"
 log "已拉取 ${DEPLOY_BRANCH} @ ${HASH}：${SUBJECT}"
 
 mkdir -p "$WEB_ROOT/.well-known" 2>/dev/null || true
+
+# ---------- 数据库迁移 ----------
+# server/scripts/migrate.php 幂等：补缺失的列与表、改名、补菜单，重复执行无副作用。
+# 迁移失败不阻断部署（前端与代码已就位），只记一条 WARN，避免整站因库权限问题回滚。
+MIGRATE_SCRIPT="$REPO_ROOT/server/scripts/migrate.php"
+if [ -f "$MIGRATE_SCRIPT" ]; then
+  PHP_BIN="${PHP_BIN:-/www/server/php/82/bin/php}"
+  if [ ! -x "$PHP_BIN" ]; then
+    PHP_BIN="$(command -v php 2>/dev/null || true)"
+  fi
+  if [ -n "$PHP_BIN" ]; then
+    log "数据库迁移"
+    "$PHP_BIN" "$MIGRATE_SCRIPT" || log "WARN: 数据库迁移失败，请检查 server/.env 与库权限"
+  else
+    log "WARN: 未找到 php，跳过数据库迁移"
+  fi
+fi
 
 # ---------- 可选：服务器构建 ----------
 # 默认用仓库里的 www 产物；DEPLOY_BUILD=1 时在服务器重新构建（需要 Node）
