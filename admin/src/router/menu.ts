@@ -25,7 +25,7 @@ const CATALOG_META: Record<string, { path: string; view: string }> = {
     APP: { path: 'app-client', view: '' },
     网页端: { path: 'pc', view: '' },
     移动端: { path: 'mobile', view: 'config' },
-    设置: { path: 'sys', view: '' },
+    设置: { path: 'sys', view: 'sys' },
     维护: { path: 'maint', view: 'maint' }
 }
 
@@ -33,18 +33,12 @@ const CATALOG_META: Record<string, { path: string; view: string }> = {
 // key = `${url}|${name}`，只保留这些例外；新增页面优先按「控制器名/index」约定命名。
 const ROUTE_OVERRIDES: Record<string, { path?: string; component?: string }> = {
     'admin.admin/lists|管理员列表': { path: 'index', component: 'admin/index/index' },
-    'admin.role/lists|角色管理': { path: 'role', component: 'admin/role/index' },
-    'admin.menu/lists|菜单管理': { path: 'menu', component: 'admin/menu/index' },
-    'admin.log/lists|操作日志': { path: 'log', component: 'admin/log/index' },
-    'admin.token/lists|登录设备': { path: 'token', component: 'admin/token/index' },
     'cms.category/lists|协议管理': { path: 'agreement', component: 'cms/agreement/index' },
     'cms.category/lists|单页管理': { path: 'page', component: 'cms/page/index' },
     'cms.tag/lists|自动内联': { path: 'inline', component: 'cms/inline/index' },
     'sys.config/website|网页端配置': { path: 'config', component: 'sys/config/index' },
     'sys.config/website|移动端': { path: 'mobile', component: 'sys/config/index' },
-    'sys.file/lists|素材管理': { path: 'file', component: 'sys/file/index' },
     'maint.queue/lists|任务管理': { path: 'task', component: 'maint/task' },
-    'maint.cron/lists|计划任务': { path: 'cron', component: 'maint/cron' },
     'maint.queueLog/lists|执行日志': { path: 'log', component: 'maint/log' },
     'sys.integration/options|集成中心': { path: 'index', component: 'sys/integration/index' },
     'maint.system/info|系统信息': { path: 'info', component: 'maint/info' }
