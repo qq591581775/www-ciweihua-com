@@ -1,0 +1,1 @@
+import{r}from"./index-DNFw_cKd.js";function o(){return r.post({url:"/cms.seo/rebuild"})}export{o as a};
