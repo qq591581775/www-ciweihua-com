@@ -355,4 +355,31 @@ if (tbl($pdo, $db, 'admin') && col($pdo, $db, 'admin', 'nickname')) {
     $log[] = 'admin.nickname 已删除（显示名统一用 username）';
 }
 
+// ---------- 11. admin_token / admin_log 增加 username 快照 ----------
+// 令牌表与日志表原先靠 admin_id 关联 admin 表取用户名，管理员一旦被删除，
+// 历史记录就只剩一个孤立的 id。这里落一份写入时的用户名快照，删除管理员不影响可读性。
+foreach (['admin_token', 'admin_log'] as $snapshotTable) {
+    if (!tbl($pdo, $db, $snapshotTable) || col($pdo, $db, $snapshotTable, 'username')) {
+        continue;
+    }
+    $pdo->exec("ALTER TABLE `{$snapshotTable}` ADD COLUMN `username` varchar(32) NOT NULL DEFAULT '' COMMENT '管理员用户名快照：管理员被删除后仍保留' AFTER `admin_id`");
+    $log[] = $snapshotTable . '.username 已新增（管理员用户名快照）';
+}
+
+// 历史行回填：按 admin_id 从 admin 表补一次；管理员已被删掉的留空，不影响主流程
+if (tbl($pdo, $db, 'admin')) {
+    foreach (['admin_token', 'admin_log'] as $snapshotTable) {
+        if (!col($pdo, $db, $snapshotTable, 'username')) {
+            continue;
+        }
+        $filled = $pdo->exec("UPDATE `{$snapshotTable}` `t`
+            JOIN `admin` `a` ON `a`.`id` = `t`.`admin_id`
+            SET `t`.`username` = `a`.`username`
+            WHERE `t`.`username` = '' AND `t`.`admin_id` > 0");
+        if ($filled > 0) {
+            $log[] = $snapshotTable . '.username 历史数据回填 ' . $filled . ' 行';
+        }
+    }
+}
+
 echo $db . " 迁移完成\n  " . implode("\n  ", $log) . "\n";

@@ -32,7 +32,7 @@ const CATALOG_META: Record<string, { path: string; view: string }> = {
 // 少数页面无法只靠 url 推导：同一权限被多个菜单复用，或控制器名与页面目录不一致。
 // key = `${url}|${name}`，只保留这些例外；新增页面优先按「控制器名/index」约定命名。
 const ROUTE_OVERRIDES: Record<string, { path?: string; component?: string }> = {
-    'admin.admin/lists|管理员列表': { path: 'index', component: 'admin/index/index' },
+    'admin.admin/index|管理员列表': { path: 'index' },
     'cms.category/lists|协议管理': { path: 'agreement', component: 'cms/agreement/index' },
     'cms.category/lists|单页管理': { path: 'page', component: 'cms/page/index' },
     'cms.tag/lists|自动内联': { path: 'inline', component: 'cms/inline/index' },

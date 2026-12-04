@@ -77,13 +77,10 @@
                 @sort-change="handleSortChange"
             >
                 <el-table-column v-if="isColVisible('id')" label="ID" width="80" fixed="left" prop="id" sortable="custom" />
-                <!-- 管理员双行：昵称 + 用户名（登录设备页同款摆法） -->
+                <!-- 管理员只显示用户名：表内已有写入时的快照，管理员被删也不丢名字 -->
                 <el-table-column v-if="isColVisible('admin')" label="管理员" min-width="140" prop="admin_name">
                     <template #default="{ row }">
-                        <div class="user-sub-cell-stack">
-                            <div class="user-sub-cell-stack__main">{{ row.admin_name || '-' }}</div>
-                            <div>{{ row.admin_username || '-' }}</div>
-                        </div>
+                        {{ row.admin_name || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -94,7 +91,9 @@
                     show-overflow-tooltip
                 >
                     <template #default="{ row }">
-                        {{ row.terminal_desc || row.terminal || '-' }}
+                        <el-tag :type="tagType(row.terminal_color)" size="small">
+                            {{ row.terminal_desc || row.terminal || '-' }}
+                        </el-tag>
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -162,6 +161,7 @@ import { apiLogClear, apiLogDelete, apiLogLists } from '@/api/admin/log'
 import { usePaging } from '@/hooks/usePaging'
 import useAppStore from '@/stores/modules/app'
 import feedback from '@/utils/feedback'
+import { tagType } from '@/utils/util'
 import DetailDrawer from './detail.vue'
 
 // 表格区域全屏状态（list-toolbar 全屏按钮切换，作用于本页表格卡片）

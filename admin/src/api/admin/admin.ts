@@ -17,7 +17,7 @@ export function apiAdminOptions() {
 
 // 管理员列表
 export function apiAdminLists(params: any) {
-    return request.get({ url: '/admin.admin/lists', params })
+    return request.get({ url: '/admin.admin/index', params })
 }
 
 // 管理员添加

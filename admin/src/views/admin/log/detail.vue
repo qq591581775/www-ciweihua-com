@@ -4,9 +4,11 @@
             <!-- 栏序照列表列序：id → 管理员 → 操作 → 链接 → IP → 时间 → 参数 → 结果 -->
             <el-descriptions-item label="ID" label-width="88px">{{ detailData.id }}</el-descriptions-item>
             <el-descriptions-item label="管理员ID">{{ detailData.admin_id || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="管理员昵称">{{ detailData.admin_name || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="管理员">{{ detailData.admin_name || '-' }}</el-descriptions-item>
             <el-descriptions-item label="客户端">
-                {{ detailData.terminal_desc || detailData.terminal || '-' }}
+                <el-tag :type="tagType(detailData.terminal_color)" size="small">
+                    {{ detailData.terminal_desc || detailData.terminal || '-' }}
+                </el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="操作">{{ detailData.action || '-' }}</el-descriptions-item>
             <el-descriptions-item label="访问链接">{{ detailData.url || '-' }}</el-descriptions-item>
@@ -23,6 +25,7 @@
 </template>
 <script lang="ts" setup name="adminLogDetail">
 import { apiLogDetail } from '@/api/admin/log'
+import { tagType } from '@/utils/util'
 
 const visible = ref(false)
 const detailData = reactive<Record<string, any>>({
@@ -31,6 +34,7 @@ const detailData = reactive<Record<string, any>>({
     admin_name: '',
     terminal: '',
     terminal_desc: '',
+    terminal_color: '',
     action: '',
     url: '',
     ip: '',

@@ -24,8 +24,11 @@ class AdminController extends BaseController
 
     /**
      * 查看管理员列表
+     *
+     * 方法名 index 与菜单权限地址 admin.admin/index 一致，前端视图为 views/admin/admin/index.vue，
+     * 这样「控制器段 = 视图目录名、方法 = 页面」，两侧都不再需要额外映射。
      */
-    public function lists()
+    public function index()
     {
         $params = (new AdminValidate())->goCheck('lists');
         $result = (new AdminLogic())->lists($params);

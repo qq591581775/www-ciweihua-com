@@ -28,6 +28,7 @@ CREATE TABLE `admin` (
 CREATE TABLE `admin_log` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `admin_id` int unsigned NOT NULL DEFAULT '0' COMMENT '管理员ID',
+  `username` varchar(32) NOT NULL DEFAULT '' COMMENT '管理员用户名快照：管理员被删除后仍保留',
   `action` varchar(64) NOT NULL DEFAULT '' COMMENT '操作名称',
   `url` varchar(600) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '访问链接',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '请求参数JSON',
@@ -74,6 +75,7 @@ CREATE TABLE `admin_role_map` (
 CREATE TABLE `admin_token` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `admin_id` int unsigned NOT NULL COMMENT '用户id',
+  `username` varchar(32) NOT NULL DEFAULT '' COMMENT '管理员用户名快照：管理员被删除后仍保留',
   `terminal` varchar(16) NOT NULL DEFAULT 'admin' COMMENT '客户端终端: admin/pc/web/weapp/official/h5/ios/android',
   `token` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '令牌',
   `expire_time` datetime DEFAULT NULL COMMENT '到期时间',
@@ -540,7 +542,7 @@ CREATE TABLE `user_token` (
 INSERT INTO `admin_role` (`id`, `name`, `desc`, `pid`, `sort`, `status`, `create_time`, `update_time`) VALUES (1,'运营管理员','负责商品、订单、营销日常运营',0,0,1,'2026-09-13 16:21:08','2026-11-15 18:45:08');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (1,0,'C','主页','el-icon-HomeFilled','index/index',0,1,'2026-11-14 00:00:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (2,0,'M','管理','el-icon-UserFilled','',0,1,'2026-11-15 10:18:40','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (3,2,'C','管理员列表','','admin.admin/lists',0,1,'2022-07-04 10:26:07','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (3,2,'C','管理员列表','','admin.admin/index',0,1,'2022-07-04 10:26:07','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (4,3,'A','新增','','admin.admin/add',0,1,'2022-07-06 10:20:35','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (5,3,'A','编辑','','admin.admin/edit',0,1,'2022-07-06 10:21:11','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (6,3,'A','删除','','admin.admin/delete',0,1,'2022-07-06 10:21:48','2026-11-15 13:58:39');

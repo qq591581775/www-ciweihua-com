@@ -45,33 +45,27 @@ class AdminTokenLogic extends BaseLogic
 
         [$pageNo, $pageSize, $sortField, $sortOrder] = $this->buildParams($params);
 
-        // 管理员关键词：纯数字时同时命中管理员ID
+        // 管理员关键词：命中行内用户名快照（管理员已删除也能搜到），纯数字时同时命中管理员ID
         $adminKeyword = trim((string) ($params['admin_name'] ?? ''));
         if ('' !== $adminKeyword) {
-            $like     = '%' . $adminKeyword . '%';
-            $adminIds = Admin::where(function ($q) use ($like, $adminKeyword) {
+            $like    = '%' . $adminKeyword . '%';
+            $where[] = function ($q) use ($like, $adminKeyword) {
                 $q->where('username', 'like', $like);
                 if (ctype_digit($adminKeyword)) {
-                    $q->whereOr('id', (int) $adminKeyword);
+                    $q->whereOr('admin_id', (int) $adminKeyword);
                 }
-            })->column('id');
-            $where[] = ['admin_id', 'in', $adminIds ?: [0]];
+            };
         }
 
-        // 快捷关键词：匹配管理员用户名（含纯数字命中管理员ID）或令牌
+        // 快捷关键词：匹配令牌或管理员用户名快照（含纯数字命中管理员ID）
         $keyword = trim((string) ($params['keyword'] ?? ''));
         if ('' !== $keyword) {
-            $like     = '%' . $keyword . '%';
-            $adminIds = Admin::where(function ($q) use ($like, $keyword) {
-                $q->where('username', 'like', $like);
+            $like    = '%' . $keyword . '%';
+            $where[] = function ($q) use ($like, $keyword) {
+                $q->where('token', 'like', $like)->whereOr('username', 'like', $like);
                 if (ctype_digit($keyword)) {
-                    $q->whereOr('id', (int) $keyword);
+                    $q->whereOr('admin_id', (int) $keyword);
                 }
-            })->column('id');
-            $where[] = function ($q) use ($like, $adminIds) {
-                $q->where('token', 'like', $like)
-                    ->whereOr('admin_id', 'in', $adminIds ?: [0])
-                ;
             };
         }
 
@@ -86,10 +80,14 @@ class AdminTokenLogic extends BaseLogic
             ->toArray()
         ;
 
-        // 令牌表不存管理员姓名，这里从关联拍平一份，供后台列表与导出直接取用
+        // 用户名以行内快照为准（管理员被删除后仍可读），快照为空才回落关联
         foreach ($lists as &$item) {
-            $item['admin_name']     = $item['admin']['username'] ?? '';
-            $item['admin_username'] = $item['admin']['username'] ?? '';
+            $name = (string) ($item['username'] ?? '');
+            if ('' === $name) {
+                $name = (string) ($item['admin']['username'] ?? '');
+            }
+            $item['admin_name']     = $name;
+            $item['admin_username'] = $name;
             unset($item['admin']);
         }
         unset($item);
@@ -108,12 +106,22 @@ class AdminTokenLogic extends BaseLogic
      */
     public static function detail(array $params): array
     {
-        return AdminToken::with(['admin' => fn ($q) => $q->field(self::ADMIN_FIELDS)])
+        $data = AdminToken::with(['admin' => fn ($q) => $q->field(self::ADMIN_FIELDS)])
             ->where('id', $params['id'])
             ->append(['terminal_desc', 'terminal_color', 'is_valid', 'status_desc', 'status_color'])
             ->findOrEmpty()
             ->toArray()
         ;
+
+        // 与列表一致：快照优先，回落关联
+        $name = (string) ($data['username'] ?? '');
+        if ('' === $name) {
+            $name = (string) ($data['admin']['username'] ?? '');
+        }
+        $data['admin_name']     = $name;
+        $data['admin_username'] = $name;
+
+        return $data;
     }
 
     /**
@@ -161,6 +169,8 @@ class AdminTokenLogic extends BaseLogic
 
         $adminSession = AdminToken::create([
             'admin_id'    => $adminId,
+            // 用户名快照：管理员被删除后，设备列表仍能显示是谁登录过
+            'username'    => (string) Admin::where('id', $adminId)->value('username'),
             'terminal'    => $terminal,
             'token'       => create_token($adminId),
             'expire_time' => $expireTime,

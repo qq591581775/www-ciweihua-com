@@ -75,12 +75,10 @@
                 <el-table-column v-if="isColVisible('id')" label="ID" width="80" fixed="left" prop="id" sortable="custom" />
                 <el-table-column v-if="isColVisible('admin_id')" label="管理员ID" width="100" prop="admin_id" sortable="custom" />
                 <!-- 管理员双行：昵称 + 用户名（操作日志页同款摆法） -->
+                <!-- 用户名取自令牌行内的快照，管理员被删除后这一列仍有值 -->
                 <el-table-column v-if="isColVisible('admin_name')" label="管理员" min-width="140" prop="admin_name">
                     <template #default="{ row }">
-                        <div class="user-sub-cell-stack">
-                            <div class="user-sub-cell-stack__main">{{ row.admin_name || '-' }}</div>
-                            <div>{{ row.admin_username || '-' }}</div>
-                        </div>
+                        {{ row.admin_name || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column v-if="isColVisible('terminal')" label="终端" width="120" prop="terminal">

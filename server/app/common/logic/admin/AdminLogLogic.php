@@ -134,35 +134,42 @@ class AdminLogLogic extends BaseLogic
             };
         }
 
-        // 管理员关键词：同一个输入框匹配管理员ID/用户名/手机号
+        // 管理员关键词：命中行内用户名快照（管理员已删除也能搜到），
+        // 纯数字同时命中管理员ID，手机号仍按 admin 表现查一次补 id
         $adminKeyword = trim((string) ($params['admin_keyword'] ?? ''));
         if ('' !== $adminKeyword) {
-            $like     = '%' . $adminKeyword . '%';
-            $adminIds = Admin::where(function ($q) use ($like, $adminKeyword) {
-                $q->where('username', 'like', $like)
-                    ->whereOr('mobile', 'like', $like)
-                ;
+            $like             = '%' . $adminKeyword . '%';
+            $adminIdsByMobile = Admin::where('mobile', 'like', $like)->column('id');
+            $where[]          = function ($q) use ($like, $adminKeyword, $adminIdsByMobile) {
+                $q->where('username', 'like', $like);
                 if (ctype_digit($adminKeyword)) {
-                    $q->whereOr('id', (int) $adminKeyword);
+                    $q->whereOr('admin_id', (int) $adminKeyword);
                 }
-            })->column('id');
-            $where[] = ['admin_id', 'in', $adminIds ?: [0]];
+                if ($adminIdsByMobile) {
+                    $q->whereOr('admin_id', 'in', $adminIdsByMobile);
+                }
+            };
         }
         [$pageNo, $pageSize, $sortField, $sortOrder] = $this->buildParams($params);
 
         $count = AdminLog::where($where)->count();
         $lists = AdminLog::where($where)
             ->with(['admin' => fn ($q) => $q->field(self::ADMIN_FIELDS)])
+            ->append(['terminal_desc', 'terminal_color'])
             ->order($sortField, $sortOrder)
             ->page($pageNo, $pageSize)
             ->select()
             ->toArray();
 
-        // 日志表不存管理员姓名，这里从关联拍平一份，供后台列表与导出直接取用
+        // 用户名以行内快照为准（管理员被删除后仍可读），快照为空才回落关联；
+        // 终端名称与配色由模型 getter 统一从 TerminalEnum 取，与设备列表完全一致
         foreach ($lists as &$item) {
-            $item['admin_name']     = $item['admin']['username'] ?? '';
-            $item['admin_username'] = $item['admin']['username'] ?? '';
-            $item['terminal_desc']  = TerminalEnum::tryFrom((string) ($item['terminal'] ?? ''))?->label() ?? '';
+            $name = (string) ($item['username'] ?? '');
+            if ('' === $name) {
+                $name = (string) ($item['admin']['username'] ?? '');
+            }
+            $item['admin_name']     = $name;
+            $item['admin_username'] = $name;
             unset($item['admin']);
         }
         unset($item);
@@ -187,10 +194,13 @@ class AdminLogLogic extends BaseLogic
             throw new BusinessException('日志不存在');
         }
 
-        $data          = $row->toArray();
-        $data['admin_name']     = $data['admin']['username'] ?? '';
-        $data['admin_username'] = $data['admin']['username'] ?? '';
-        $data['terminal_desc']  = TerminalEnum::tryFrom((string) ($data['terminal'] ?? ''))?->label() ?? '';
+        $data = $row->append(['terminal_desc', 'terminal_color'])->toArray();
+        $name = (string) ($data['username'] ?? '');
+        if ('' === $name) {
+            $name = (string) ($data['admin']['username'] ?? '');
+        }
+        $data['admin_name']     = $name;
+        $data['admin_username'] = $name;
         unset($data['admin']);
 
         return $data;
@@ -204,6 +214,12 @@ class AdminLogLogic extends BaseLogic
      */
     public static function record(array $data): bool
     {
+        // 用户名快照：写入时定名，管理员后续改名或被删除都不影响这条历史记录
+        $data['username'] = (string) ($data['username'] ?? '');
+        if ('' === $data['username'] && (int) ($data['admin_id'] ?? 0) > 0) {
+            $data['username'] = (string) Admin::where('id', (int) $data['admin_id'])->value('username');
+        }
+
         AdminLog::create($data);
 
         return true;
