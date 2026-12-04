@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace app\common\service\maint;
 
 use app\common\model\maint\MaintCronLog;
-use app\common\model\maint\MaintCronTask;
+use app\common\model\maint\MaintCron;
 use app\common\service\maint\CronExpression;
 use app\common\service\support\JobRegistry;
 use think\facade\Db;
@@ -22,10 +22,10 @@ final class CronScheduler
     /**
      * 计算并写入下次执行时间.
      *
-     * @param MaintCronTask $task
+     * @param MaintCron $task
      * @param int|null    $from 从哪个时刻起算
      */
-    public static function scheduleNext(MaintCronTask $task, ?int $from = null): void
+    public static function scheduleNext(MaintCron $task, ?int $from = null): void
     {
         $next = CronExpression::next((string) $task->getAttr('cron'), $from ?? time());
         $task->setAttr('next_run_at', $next ?? 0);
@@ -36,11 +36,11 @@ final class CronScheduler
      *
      * @param int $now   当前时间戳
      * @param int $limit 单轮最多执行数
-     * @return array<int,MaintCronTask>
+     * @return array<int,MaintCron>
      */
     public static function due(int $now, int $limit = 50): array
     {
-        $rows = MaintCronTask::where('status', 1)
+        $rows = MaintCron::where('status', 1)
             ->where('next_run_at', '>', 0)
             ->where('next_run_at', '<=', $now)
             ->order('next_run_at', 'asc')
@@ -70,12 +70,12 @@ final class CronScheduler
     /**
      * 执行单个任务.
      *
-     * @param MaintCronTask $task       任务
+     * @param MaintCron $task       任务
      * @param bool        $reschedule 是否按 cron 重排下次执行（手动执行传 false）
      * @param int|null    $now        当前时间
      * @return array{task_id:int,name:string,status:int,output:string,duration:int}
      */
-    public static function run(MaintCronTask $task, bool $reschedule = true, ?int $now = null): array
+    public static function run(MaintCron $task, bool $reschedule = true, ?int $now = null): array
     {
         $now      = $now ?? time();
         $started  = microtime(true);

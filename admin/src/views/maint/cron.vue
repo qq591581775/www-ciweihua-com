@@ -4,7 +4,7 @@
         <el-card class="!border-none mb-3" shadow="never">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="flex items-center flex-nowrap shrink-0">
-                    <el-button v-perms="['cronTask/add']" type="primary" @click="openEdit()">新增计划任务</el-button>
+                    <el-button v-perms="['maint.cron/add']" type="primary" @click="openEdit()">新增计划任务</el-button>
                     <el-button @click="getLists">刷新</el-button>
                 </div>
                 <div class="flex items-center gap-2">
@@ -62,10 +62,10 @@
                 <el-table-column prop="run_count" label="执行次数" width="90" />
                 <el-table-column label="操作" width="210" fixed="right">
                     <template #default="{ row }">
-                        <el-button v-perms="['cronTask/runNow']" link type="primary" @click="handleRun(row)">执行</el-button>
-                        <el-button v-perms="['cronTask/logs']" link type="primary" @click="openLogs(row)">日志</el-button>
-                        <el-button v-perms="['cronTask/edit']" link type="primary" @click="openEdit(row)">编辑</el-button>
-                        <el-button v-perms="['cronTask/delete']" link type="danger" @click="handleDelete(row)">删除</el-button>
+                        <el-button v-perms="['maint.cron/runNow']" link type="primary" @click="handleRun(row)">执行</el-button>
+                        <el-button v-perms="['maint.cron/logs']" link type="primary" @click="openLogs(row)">日志</el-button>
+                        <el-button v-perms="['maint.cron/edit']" link type="primary" @click="openEdit(row)">编辑</el-button>
+                        <el-button v-perms="['maint.cron/delete']" link type="danger" @click="handleDelete(row)">删除</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -134,7 +134,7 @@ import {
     apiCronTaskOptions,
     apiCronTaskRunNow,
     apiCronTaskUpdate
-} from '@/api/maint/cronTask'
+} from '@/api/maint/cron'
 import { usePaging } from '@/hooks/usePaging'
 import feedback from '@/utils/feedback'
 

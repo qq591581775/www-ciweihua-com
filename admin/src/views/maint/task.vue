@@ -4,7 +4,7 @@
         <el-card class="!border-none mb-3" shadow="never">
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="flex items-center flex-nowrap shrink-0">
-                    <el-button v-perms="['queue/push']" type="primary" @click="handlePush">投递任务</el-button>
+                    <el-button v-perms="['maint.queueStat/push']" type="primary" @click="handlePush">投递任务</el-button>
                     <el-button @click="getLists">刷新</el-button>
                 </div>
                 <el-input
@@ -36,7 +36,7 @@
                 <el-table-column label="操作" width="120" fixed="right">
                     <template #default="{ row }">
                         <el-button link type="primary" @click="handleDetail(row)">详情</el-button>
-                        <el-button v-perms="['queueTask/delete']" link type="danger" @click="handleDelete(row)">
+                        <el-button v-perms="['maint.queue/delete']" link type="danger" @click="handleDelete(row)">
                             删除
                         </el-button>
                     </template>
@@ -99,8 +99,8 @@
 <script lang="ts" setup name="adminQueueTask">
 import { reactive } from 'vue'
 
-import { apiQueueOptions, apiQueuePush } from '@/api/maint/queue'
-import { apiQueueTaskDelete, apiQueueTaskDetail, apiQueueTaskLists } from '@/api/maint/queueTask'
+import { apiQueueOptions, apiQueuePush } from '@/api/maint/queueStat'
+import { apiQueueTaskDelete, apiQueueTaskDetail, apiQueueTaskLists } from '@/api/maint/queue'
 import { usePaging } from '@/hooks/usePaging'
 import feedback from '@/utils/feedback'
 

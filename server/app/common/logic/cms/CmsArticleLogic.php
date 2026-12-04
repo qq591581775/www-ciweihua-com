@@ -142,7 +142,7 @@ class CmsArticleLogic extends BaseLogic
         }
 
         $data                  = $article->toArray();
-        $data['content']       = (string) (CmsContent::where('article_id', (int) $data['id'])->value('content') ?? '');
+        $data['content']       = CmsContent::contentOf((int) ($data['content_id'] ?? 0));
         $data['category_name'] = $data['category']['name'] ?? '';
         $data['click_count']   = (int) $data['click_virtual'] + (int) $data['click_actual'];
         // 与列表同口径：只数已通过审核的评论，否则详情页比列表多几条，看着像数据对不上
@@ -298,7 +298,7 @@ class CmsArticleLogic extends BaseLogic
 
         $data                  = self::toFrontRow($article->toArray());
         // 正文只在 cms_content：列表查询不带，详情才补一次
-        $data['content']       = (string) (CmsContent::where('article_id', $articleId)->value('content') ?? '');
+        $data['content']       = CmsContent::contentOf((int) ($article->content_id ?? 0));
         // 与列表同口径：只数已通过审核的评论，否则详情页比列表多几条，看着像数据对不上
         $data['comment_count'] = CmsComment::where('article_id', $articleId)
             ->where('audit_status', CmsAuditStatusEnum::PASSED->value)
@@ -388,10 +388,11 @@ class CmsArticleLogic extends BaseLogic
         self::assertSlugUnique($data['slug'] ?? null);
 
         $article = CmsArticle::create($data);
-        CmsContent::saveContent(
-            (int) $article->id,
+        // 正文写独立内容表，文章只记内容ID
+        $contentId = CmsContent::saveContent(
             HtmlSanitizerService::clean((string) ($params['content'] ?? ''))
         );
+        $article->save(['content_id' => $contentId]);
 
         $tagIds = isset($params['tag_ids']) ? (array) $params['tag_ids'] : [];
         CmsTagLogic::syncArticleTags((int) $article->id, $tagIds);
@@ -420,10 +421,14 @@ class CmsArticleLogic extends BaseLogic
         $article->save($data);
         // 正文单独成表：只有请求里带了 content 才写，避免改状态时把正文覆盖成空
         if (array_key_exists('content', $params)) {
-            CmsContent::saveContent(
-                (int) $params['id'],
-                HtmlSanitizerService::clean((string) $params['content'])
+            $oldContentId = (int) ($article->content_id ?? 0);
+            $contentId    = CmsContent::saveContent(
+                HtmlSanitizerService::clean((string) $params['content']),
+                $oldContentId
             );
+            if ($contentId !== $oldContentId) {
+                $article->save(['content_id' => $contentId]);
+            }
         }
 
         if (isset($params['tag_ids'])) {
@@ -453,9 +458,10 @@ class CmsArticleLogic extends BaseLogic
 
         // 先取 slug：文章删除后就查不到旧别名，slug 目录会残留成可访问的孤儿页
         $slugs = CmsArticle::whereIn('id', $ids)->column('slug', 'id');
-        CmsArticle::destroy($ids);
         // 正文随文章物理删除，别在正文表里留孤儿行
-        CmsContent::whereIn('article_id', $ids)->delete();
+        $contentIds = CmsArticle::whereIn('id', $ids)->column('content_id');
+        CmsArticle::destroy($ids);
+        CmsContent::removeByIds($contentIds);
 
         foreach ($ids as $id) {
             SeoSnapshotService::removeArticle((int) $id, (string) ($slugs[$id] ?? ''));

@@ -13,7 +13,7 @@ use think\facade\Queue;
  * 接入说明（核心底座，供所有业务域使用）：
  *     底层投递 / 消费 / 重试 / 延迟 / 失败管理全部交给官方 think-queue，
  *     Redis 连接与 Worker 编排由官方实现（phpredis，读 config/queue.php）。
- *     核心侧只保留业务模型：maint_queue_task（任务表）与 maint_queue_log（执行日志），
+ *     核心侧只保留业务模型：maint_queue（任务表）与 maint_queue_log（执行日志），
  *     供管理端查看任务状态与执行历史。
  *
  * 隔离点：不引入自己的 Redis 客户端，也不重复实现队列轮询，
@@ -30,7 +30,7 @@ class RedisQueue implements QueueContract
      * @param string $queue  队列名
      * @param array  $payload 任务负载
      * @param int    $delay  延迟秒数（0 立即）
-     * @return int 审计任务 ID（maint_queue_task.id）
+     * @return int 审计任务 ID（maint_queue.id）
      */
     public function push(string $queue, array $payload, int $delay = 0): int
     {
@@ -72,7 +72,7 @@ class RedisQueue implements QueueContract
      */
     public function work(string $queue): void
     {
-        // 交给官方 Worker 处理一条；由 QueueJob::handle() 回写 maint_queue_task / maint_queue_log
+        // 交给官方 Worker 处理一条；由 QueueJob::handle() 回写 maint_queue / maint_queue_log
         $app = app();
         $worker = $app->make(\think\queue\Worker::class);
         $worker->runNextJob('redis', $queue, 0, 3, 0);
@@ -108,12 +108,12 @@ class RedisQueue implements QueueContract
     }
 
     /**
-     * 记录任务到 maint_queue_task 表.
+     * 记录任务到 maint_queue 表.
      */
     private function recordTask(int $taskId, string $queue, array $payload, int $delay): void
     {
         try {
-            Db::name('maint_queue_task')->insert([
+            Db::name('maint_queue')->insert([
                 'id'           => $taskId,
                 'queue'        => $queue,
                 'payload'      => json_encode($payload, JSON_UNESCAPED_UNICODE),

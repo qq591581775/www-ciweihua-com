@@ -172,7 +172,6 @@ import {
 } from '@/config/storageKeys'
 import { apiTokenDelete, apiTokenLists, apiTokenOptions } from '@/api/admin/token'
 import { usePaging } from '@/hooks/usePaging'
-import { useDefaultShowSearch } from '@/utils/cookie'
 import useAppStore from '@/stores/modules/app'
 import feedback from '@/utils/feedback'
 import DetailDrawer from './detail.vue'
@@ -189,11 +188,8 @@ interface TokenOption {
 const terminalOptions = ref<TokenOption[]>([])
 const statusOptions = ref<TokenOption[]>([])
 const detailRef = shallowRef<InstanceType<typeof DetailDrawer>>()
-const showSearch = ref(useDefaultShowSearch().value)
-watch(useDefaultShowSearch(), (val) => {
-    showSearch.value = val
-})
-const searchExpanded = ref(false)
+const showSearch = ref(true)
+const searchExpanded = ref(true)
 const { tableSize, columnOptions } = useTablePreference(
     COLUMN_STORE_KEY,
     SIZE_STORE_KEY,

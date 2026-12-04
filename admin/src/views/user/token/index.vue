@@ -211,7 +211,7 @@ const terminalOptions = ref<TokenOption[]>([])
 const statusOptions = ref<TokenOption[]>([])
 const detailRef = shallowRef<InstanceType<typeof DetailDrawer>>()
 const showSearch = ref(true)
-const searchExpanded = ref(false)
+const searchExpanded = ref(true)
 const tableSize = ref<TableSize>('default')
 const columnOptions = ref([
     { key: 'id', label: 'ID', visible: true },

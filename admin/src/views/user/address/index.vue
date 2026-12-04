@@ -295,7 +295,7 @@ const SIZE_STORE_KEY = 'user-address-table-size'
 
 const detailRef = shallowRef<InstanceType<typeof DetailDrawer>>()
 const showSearch = ref(true)
-const searchExpanded = ref(false)
+const searchExpanded = ref(true)
 const defaultOptions = ref<{ value: number; label: string; color: string }[]>([])
 const tableSize = ref<TableSize>('default')
 const columnOptions = ref([

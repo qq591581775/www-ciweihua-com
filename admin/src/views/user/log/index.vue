@@ -222,7 +222,7 @@ interface DictOption {
 const typeOptions = ref<DictOption[]>([])
 const terminalOptions = ref<DictOption[]>([])
 const showSearch = ref(true)
-const searchExpanded = ref(false)
+const searchExpanded = ref(true)
 const detailRef = shallowRef<InstanceType<typeof DetailDrawer>>()
 const tableSize = ref<TableSize>('default')
 const columnOptions = ref([

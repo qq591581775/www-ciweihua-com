@@ -74,16 +74,6 @@
                         />
                     </div>
                 </div>
-                <div class="setting-item mb-5 flex justify-between items-center">
-                    <div class="text-tx-secondary flex-none mr-3">开启高级搜索区域</div>
-                    <div>
-                        <el-switch
-                            v-model="defaultShowSearch"
-                            :active-value="true"
-                            :inactive-value="false"
-                        />
-                    </div>
-                </div>
                 <div class="setting-item flex justify-between items-center mt-auto">
                     <el-button @click="resetTheme" class="w-full">重置主题</el-button>
                 </div>
@@ -97,9 +87,7 @@ import { useDark, useToggle } from '@vueuse/core'
 
 import theme_dark from '@/assets/images/theme_black.png'
 import theme_light from '@/assets/images/theme_white.png'
-import { DEFAULT_SHOW_SEARCH_COOKIE } from '@/config/storageKeys'
 import useSettingStore from '@/stores/modules/setting'
-import { setCookie, useDefaultShowSearch } from '@/utils/cookie'
 
 const settingStore = useSettingStore()
 const predefineColors = ref(['#409EFF', '#28C76F', '#EA5455', '#FF9F43', '#01CFE8', '#4A5DFF'])
@@ -194,17 +182,6 @@ const showLogo = computed({
             key: 'showLogo',
             value
         })
-    }
-})
-
-// 全局默认开关走 cookie（不随本地缓存清空）：控制各列表页初始的搜索区显隐。
-// 用响应式 ref 包裹，切换后所有已挂载列表页立即生效（不刷新页面）
-const defaultShowSearch = computed({
-    get() {
-        return useDefaultShowSearch().value
-    },
-    set(value) {
-        setCookie(DEFAULT_SHOW_SEARCH_COOKIE, value ? '1' : '0')
     }
 })
 

@@ -14,9 +14,9 @@ use think\queue\ShouldQueue;
  *
  * 业务侧通过 RedisQueue::push() 或直接 Queue::pushOn() 投递，
  * 官方 queue:work 消费时实例化本类并调用 handle()，在此回写
- * 核心的 maint_queue_task / maint_queue_log 审计表，实现「官方 Worker 编排 + 管理端可见」。
+ * 核心的 maint_queue / maint_queue_log 审计表，实现「官方 Worker 编排 + 管理端可见」。
  *
- * 状态约定（与 maint_queue_task.status 一致）：
+ * 状态约定（与 maint_queue.status 一致）：
  *     0 待执行 / 1 处理中 / 2 成功 / 3 失败
  */
 class QueueJob implements ShouldQueue
@@ -34,7 +34,7 @@ class QueueJob implements ShouldQueue
     protected string $queue;
 
     /**
-     * 审计任务 ID（maint_queue_task.id，投递时生成）.
+     * 审计任务 ID（maint_queue.id，投递时生成）.
      */
     protected int $taskId;
 
@@ -42,7 +42,7 @@ class QueueJob implements ShouldQueue
      * 构造：负载随 Job 序列化进队列.
      *
      * @param array<string,mixed> $payload
-     * @param int                 $taskId  maint_queue_task 审计 ID
+     * @param int                 $taskId  maint_queue 审计 ID
      * @param string              $queue   队列名
      */
     public function __construct(array $payload = [], int $taskId = 0, string $queue = 'default')
@@ -108,12 +108,12 @@ class QueueJob implements ShouldQueue
     }
 
     /**
-     * 更新 maint_queue_task 状态.
+     * 更新 maint_queue 状态.
      */
     private function setTaskStatus(int $status, string $error): void
     {
         try {
-            Db::name('maint_queue_task')->where('id', $this->taskId)->update([
+            Db::name('maint_queue')->where('id', $this->taskId)->update([
                 'status'      => $status,
                 'error'       => $error,
                 'update_time' => date('Y-m-d H:i:s'),

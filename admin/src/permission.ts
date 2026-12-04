@@ -41,9 +41,13 @@ const addRoutesRecursively = (routes: any, parentPath = '') => {
                 router.addRoute(routerEntry)
             }
 
-            // 递归处理子路由
+            // 递归处理子路由：path 为空的是父路由的索引页，已内嵌在父记录里，
+            // 再拼成 /xxx/ 会变成一条独立绝对路径，导致 /admin/index 只命中空布局。
             if (route.children && route.children.length > 0) {
-                addRoutesRecursively(route.children, fullPath + '/')
+                addRoutesRecursively(
+                    route.children.filter((child: any) => child.path !== ''),
+                    fullPath + '/'
+                )
             }
         })
     } catch (e) {

@@ -16,4 +16,3 @@ export const MENU_COLUMN_STORE_KEY = 'admin-menu-columns-v1'
 export const MENU_SIZE_STORE_KEY = 'admin-menu-table-size'
 
 // Cookie 键：主题设置里控制全局默认显隐的开关，走 cookie 持久化（不随本地缓存清空）
-export const DEFAULT_SHOW_SEARCH_COOKIE = 'admin_default_show_search'

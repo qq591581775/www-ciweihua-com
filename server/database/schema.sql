@@ -114,11 +114,12 @@ CREATE TABLE `cms_ad_position` (
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容广告位';
 CREATE TABLE `cms_content` (
-  `article_id` int unsigned NOT NULL COMMENT '文章ID',
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '正文',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`article_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='内容文章正文';
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='通用内容正文';
 CREATE TABLE `cms_article` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `cid` int unsigned NOT NULL DEFAULT '0' COMMENT '所属栏目ID',
@@ -137,6 +138,7 @@ CREATE TABLE `cms_article` (
   `click_virtual` int unsigned NOT NULL DEFAULT '0' COMMENT '虚拟浏览量',
   `click_actual` int unsigned NOT NULL DEFAULT '0' COMMENT '实际浏览量',
   `is_show` tinyint(1) NOT NULL DEFAULT '1' COMMENT '是否显示:1-是.0-否',
+  `content_id` int unsigned NOT NULL DEFAULT '0' COMMENT '正文ID(cms_content.id)',
   `description` varchar(255) NOT NULL DEFAULT '' COMMENT '文章简介',
   `link_url` varchar(255) NOT NULL DEFAULT '' COMMENT '跳转链接(非空时前台点开直接跳走)',
   `is_top` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '是否置顶: [1=是 0=否]',
@@ -165,7 +167,7 @@ CREATE TABLE `cms_category` (
   `image` varchar(128) NOT NULL DEFAULT '' COMMENT '栏目图片',
   `desc` varchar(255) NOT NULL DEFAULT '' COMMENT '栏目描述',
   `url` varchar(255) NOT NULL DEFAULT '' COMMENT '外部链接',
-  `content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '单页/协议正文(栏目类型为单页或协议时生效)',
+  `content_id` int unsigned NOT NULL DEFAULT '0' COMMENT '单页/协议正文ID(cms_content.id),栏目类型为单页或协议时生效',
   `seo_title` varchar(255) NOT NULL DEFAULT '' COMMENT 'SEO标题',
   `seo_keywords` varchar(255) NOT NULL DEFAULT '' COMMENT 'SEO关键词',
   `seo_description` varchar(255) NOT NULL DEFAULT '' COMMENT 'SEO描述',
@@ -236,7 +238,7 @@ CREATE TABLE `maint_cron_log` (
   KEY `idx_task` (`task_id`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划任务执行日志表';
-CREATE TABLE `maint_cron_task` (
+CREATE TABLE `maint_cron` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '任务ID',
   `name` varchar(100) NOT NULL DEFAULT '' COMMENT '任务名称',
   `handler` varchar(64) NOT NULL DEFAULT '' COMMENT '处理器标识',
@@ -253,7 +255,7 @@ CREATE TABLE `maint_cron_task` (
   PRIMARY KEY (`id`),
   KEY `idx_status_next` (`status`,`next_run_at`),
   KEY `idx_handler` (`handler`)
-) ENGINE=InnoDB AUTO_INCREMENT=63 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划任务表';
+) ENGINE=InnoDB AUTO_INCREMENT=63 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划任务';
 CREATE TABLE `maint_queue_log` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '日志ID',
   `task_id` bigint unsigned NOT NULL DEFAULT '0' COMMENT '任务ID',
@@ -265,7 +267,7 @@ CREATE TABLE `maint_queue_log` (
   KEY `idx_task` (`task_id`),
   KEY `idx_queue` (`queue`)
 ) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='消息队列执行日志表';
-CREATE TABLE `maint_queue_task` (
+CREATE TABLE `maint_queue` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '任务ID',
   `queue` varchar(64) NOT NULL DEFAULT '' COMMENT '队列名',
   `payload` text COMMENT '任务负载(JSON)',
@@ -279,7 +281,7 @@ CREATE TABLE `maint_queue_task` (
   PRIMARY KEY (`id`),
   KEY `idx_queue_status` (`queue`,`status`),
   KEY `idx_available` (`available_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='消息队列任务表';
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='消息队列任务';
 CREATE TABLE `sys_bot_log` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '日志ID',
   `channel` varchar(32) NOT NULL DEFAULT '' COMMENT '机器人平台',
@@ -294,6 +296,51 @@ CREATE TABLE `sys_bot_log` (
   KEY `idx_terminal` (`terminal`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='机器人发送日志表';
+CREATE TABLE `sys_city` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `pid` int unsigned NOT NULL DEFAULT '0' COMMENT '上级行政区ID:0=省级',
+  `name` varchar(60) NOT NULL DEFAULT '' COMMENT '名称',
+  `code` varchar(20) NOT NULL DEFAULT '' COMMENT '行政区划代码',
+  `level` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '层级:1-省 2-市 3-区县 4-街道',
+  `is_hot` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '是否热门:1-是 0-否',
+  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
+  `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态:1-显示 0-隐藏',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_pid` (`pid`),
+  KEY `idx_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行政区划';
+CREATE TABLE `sys_notice` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `scene` varchar(64) NOT NULL DEFAULT '' COMMENT '场景标识',
+  `name` varchar(100) NOT NULL DEFAULT '' COMMENT '场景名称',
+  `channels` varchar(100) NOT NULL DEFAULT '' COMMENT '发送方式:site,mail,sms,dingtalk 逗号分隔',
+  `receivers` varchar(500) NOT NULL DEFAULT '' COMMENT '接收人:手机号/邮箱/管理员ID,逗号分隔',
+  `template` text COMMENT '内容模板,支持 {变量}',
+  `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态:1-启用 0-停用',
+  `remark` varchar(255) NOT NULL DEFAULT '' COMMENT '备注',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_scene` (`scene`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='系统通知场景配置';
+CREATE TABLE `sys_notice_log` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `notice_id` int unsigned NOT NULL DEFAULT '0' COMMENT '通知配置ID',
+  `scene` varchar(64) NOT NULL DEFAULT '' COMMENT '场景标识',
+  `channel` varchar(16) NOT NULL DEFAULT '' COMMENT '发送方式:site/mail/sms/dingtalk',
+  `receiver` varchar(255) NOT NULL DEFAULT '' COMMENT '接收人',
+  `title` varchar(255) NOT NULL DEFAULT '' COMMENT '标题',
+  `content` text COMMENT '内容',
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '状态:0-待发送 1-成功 2-失败',
+  `error` varchar(500) NOT NULL DEFAULT '' COMMENT '失败原因',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_scene` (`scene`),
+  KEY `idx_status` (`status`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='系统通知发送记录';
 CREATE TABLE `sys_config` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `group` varchar(64) NOT NULL DEFAULT '' COMMENT '配置分组标识(如 storage/website/sms)',
@@ -603,16 +650,16 @@ INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `i
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (118,117,'A','连通测试','','sys.integration/test',0,1,'2026-11-14 16:20:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (119,117,'A','保存配置','','sys.integration/save',0,1,'2026-11-14 16:20:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (120,0,'M','维护','el-icon-SetUp','',0,1,'2026-11-14 00:00:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (121,120,'C','任务管理','','maint.queueTask/lists',0,1,'2026-11-13 10:06:35','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (122,121,'A','删除','','maint.queueTask/delete',0,1,'2026-11-13 10:06:35','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (123,121,'A','投递任务','','maint.queue/push',0,1,'2026-11-13 10:06:35','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (124,120,'C','计划任务','','maint.cronTask/lists',0,1,'2026-11-14 16:25:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (125,124,'A','立即执行','','maint.cronTask/runNow',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (126,124,'A','启停','','maint.cronTask/update',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (127,124,'A','删除','','maint.cronTask/delete',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (128,124,'A','编辑','','maint.cronTask/edit',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (129,124,'A','新增','','maint.cronTask/add',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (130,124,'A','详情','','maint.cronTask/detail',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (121,120,'C','任务管理','','maint.queue/lists',0,1,'2026-11-13 10:06:35','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (122,121,'A','删除','','maint.queue/delete',0,1,'2026-11-13 10:06:35','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (123,121,'A','投递任务','','maint.queueStat/push',0,1,'2026-11-13 10:06:35','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (124,120,'C','计划任务','','maint.cron/lists',0,1,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (125,124,'A','立即执行','','maint.cron/runNow',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (126,124,'A','启停','','maint.cron/update',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (127,124,'A','删除','','maint.cron/delete',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (128,124,'A','编辑','','maint.cron/edit',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (129,124,'A','新增','','maint.cron/add',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (130,124,'A','详情','','maint.cron/detail',0,0,'2026-11-14 16:25:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (131,120,'C','执行日志','','maint.queueLog/lists',0,1,'2026-11-13 10:06:35','2026-11-15 14:30:10');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (132,120,'C','系统信息','el-icon-Monitor','maint.system/info',0,1,'2026-11-15 12:53:30','2026-11-15 14:30:10');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (133,99,'M','公众号','','',0,1,'2026-11-15 19:00:00','2026-11-15 19:00:00');
@@ -621,6 +668,16 @@ INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `i
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (136,99,'M','网页端','','',0,1,'2026-11-15 19:00:00','2026-11-16 00:00:00');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (144,136,'C','网页端配置','','sys.config/website',0,1,'2026-11-15 19:00:00','2026-11-16 00:00:00');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (151,99,'M','移动端','','',0,1,'2026-11-16 00:00:00','2026-11-16 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (152,104,'C','行政区管理','','sys.city/lists',0,1,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (153,152,'A','新增','','sys.city/add',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (154,152,'A','编辑','','sys.city/edit',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (155,152,'A','删除','','sys.city/delete',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (156,104,'C','通知配置','','sys.notice/lists',0,1,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (157,156,'A','新增','','sys.notice/add',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (158,156,'A','编辑','','sys.notice/edit',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (159,156,'A','删除','','sys.notice/delete',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (160,156,'A','发送测试','','sys.notice/sendTest',0,0,'2026-12-04 00:00:00','2026-12-04 00:00:00');
+INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (161,104,'C','通知记录','','sys.noticeLog/lists',0,1,'2026-12-04 00:00:00','2026-12-04 00:00:00');
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,1);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,2);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,3);

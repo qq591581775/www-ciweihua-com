@@ -5,75 +5,53 @@ declare(strict_types=1);
 namespace app\adminapi\controller\maint;
 
 use app\BaseController;
-use app\common\logic\maint\MaintQueueTaskLogic;
-use app\common\service\job\CoreJobs;
-use app\common\service\maint\RedisQueue;
-use app\common\service\support\JobRegistry;
-use app\common\validate\maint\MaintQueueTaskValidate;
+use app\common\logic\maint\MaintQueueLogic;
+use app\common\validate\maint\MaintQueueValidate;
 use think\response\Json;
 
 /**
- * 消息队列投递接口.
+ * 消息队列任务管理接口.
  *
- * URL：/adminapi/queue/<动作>
+ * URL：/adminapi/maint.queue/<动作>
  */
 class QueueController extends BaseController
 {
     /**
-     * 队列状态（GET）：各队列待处理数量.
+     * 任务列表（GET）.
      *
      * @return Json
      */
-    public function stat(): Json
+    public function lists(): Json
     {
-        $result = MaintQueueTaskLogic::stat();
+        $params = (new MaintQueueValidate())->goCheck('lists');
+        $result = (new MaintQueueLogic())->lists($params);
 
-        return $this->success($result, '');
+        return $this->success($result);
     }
 
     /**
-     * 命名任务选项（GET）：queue.send / sms.send / mail.send / bot.send
+     * 任务详情（GET）.
      *
      * @return Json
      */
-    public function options(): Json
+    public function detail(): Json
     {
-        CoreJobs::register();
+        $params = (new MaintQueueValidate())->goCheck('detail');
+        $result = (new MaintQueueLogic())->detail($params);
 
-        return $this->success(JobRegistry::options('queue'), '');
+        return $this->success($result);
     }
 
     /**
-     * 投递一个任务（POST）.
-     *
-     * 参数：queue(必填) payload(json 可选) delay(秒，可选)
+     * 删除任务（POST，物理删除）.
      *
      * @return Json
      */
-    public function push(): Json
+    public function delete(): Json
     {
-        $params = (new MaintQueueTaskValidate())->post()->goCheck('push');
+        $params = (new MaintQueueValidate())->post()->goCheck('delete');
+        (new MaintQueueLogic())->delete($params);
 
-        $data = is_string($params['payload']) ? json_decode($params['payload'], true) : ($params['payload'] ?? '');
-        if (!is_array($data)) {
-            $data = ['message' => (string) ($params['payload'] ?? '')];
-        }
-
-        $queueService = new RedisQueue();
-        $job          = trim((string) ($params['job'] ?? ''));
-        $queue        = trim((string) ($params['queue'] ?? 'default')) ?: 'default';
-        $delay        = max(0, (int) ($params['delay'] ?? 0));
-
-        if ('' !== $job) {
-            CoreJobs::register();
-            if (!JobRegistry::has('queue', $job)) {
-                throw new \app\common\exception\BusinessException('未知的队列任务：' . $job);
-            }
-            $taskId = $queueService->dispatch($job, $data, $delay, $queue);
-        } else {
-            $taskId = $queueService->push($queue, $data, $delay);
-        }
-
-        return $this->success(['task_id' => $taskId, 'job' => $job, 'queue' => $queue], '投递成功', 1);
+        return $this->success([], '删除成功', 1);
     }
 }

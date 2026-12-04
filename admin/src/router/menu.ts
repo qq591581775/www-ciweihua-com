@@ -16,7 +16,7 @@ const modules = import.meta.glob([
 // 一级目录的路由路径与视图目录。菜单表不再存 paths/component，
 // 目录本身用菜单名称对应，子菜单按 url 的控制器名自动推导。
 const CATALOG_META: Record<string, { path: string; view: string }> = {
-    管理: { path: 'manage', view: '' },
+    管理: { path: 'manage', view: 'admin' },
     用户: { path: 'user', view: 'user' },
     内容: { path: 'cms', view: 'cms' },
     应用: { path: 'app', view: '' },
@@ -32,13 +32,14 @@ const CATALOG_META: Record<string, { path: string; view: string }> = {
 // 少数页面无法只靠 url 推导：同一权限被多个菜单复用，或控制器名与页面目录不一致。
 // key = `${url}|${name}`，只保留这些例外；新增页面优先按「控制器名/index」约定命名。
 const ROUTE_OVERRIDES: Record<string, { path?: string; component?: string }> = {
+    'admin.admin/lists|管理员列表': { path: 'account', component: 'admin/account/index' },
     'cms.category/lists|协议管理': { path: 'agreement', component: 'cms/agreement/index' },
     'cms.category/lists|单页管理': { path: 'page', component: 'cms/page/index' },
     'cms.tag/lists|自动内联': { path: 'inline', component: 'cms/inline/index' },
     'sys.config/website|网页端配置': { path: 'config', component: 'config' },
     'sys.config/website|移动端': { path: 'mobile', component: 'config' },
-    'maint.queueTask/lists|任务管理': { path: 'task', component: 'maint/task' },
-    'maint.cronTask/lists|计划任务': { path: 'cron', component: 'maint/cron' },
+    'maint.queue/lists|任务管理': { path: 'task', component: 'maint/task' },
+    'maint.cron/lists|计划任务': { path: 'cron', component: 'maint/cron' },
     'maint.queueLog/lists|执行日志': { path: 'log', component: 'maint/log' },
     'sys.integration/options|集成中心': { path: 'index', component: 'integration' },
     'maint.system/info|系统信息': { path: 'info', component: 'maint/info' }
@@ -178,20 +179,10 @@ export function createRouteRecord(
             }
             break
         case MenuEnum.MENU: {
-            if (firstRoute) {
-                // 一级菜单就是页面（如「主页」）时，外层仍要套布局，否则进入页面会丢侧栏和顶栏。
-                routeRecord.component = LAYOUT
-                routeRecord.children = [
-                    {
-                        path: '',
-                        name: Symbol(`${menuPath}-home`),
-                        component: view as RouteRecordRaw['component'],
-                        meta: { ...routeRecord.meta, hidden: true }
-                    } as RouteRecordRaw
-                ]
-            } else {
-                routeRecord.component = view as RouteRecordRaw['component']
-            }
+            // 一级菜单就是页面（如「主页」）时不再自套布局：布局统一由根记录 INDEX_ROUTE 提供，
+            // 本记录作为它的子路由挂载（见 permission.ts），否则父路由与空路径子路由同 path，
+            // matcher 会选中没有内容的父记录，进入 /admin/index 就是一片空白。
+            routeRecord.component = view as RouteRecordRaw['component']
             break
         }
         default:

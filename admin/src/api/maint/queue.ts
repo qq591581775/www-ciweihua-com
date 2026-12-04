@@ -1,16 +1,16 @@
 import request from '@/utils/request'
 
-// 消息队列：队列统计
-export function apiQueueStat(params?: object) {
-    return request.get({ url: '/maint.queue/stat', params })
+// 消息队列：任务列表
+export function apiQueueTaskLists(params: object) {
+    return request.get({ url: '/maint.queue/lists', params })
 }
 
-// 消息队列：投递任务
-export function apiQueuePush(params: object) {
-    return request.post({ url: '/maint.queue/push', params })
+// 消息队列：任务详情
+export function apiQueueTaskDetail(params: object) {
+    return request.get({ url: '/maint.queue/detail', params })
 }
 
-// 消息队列：命名任务选项
-export function apiQueueOptions() {
-    return request.get({ url: '/maint.queue/options' })
+// 消息队列：删除任务
+export function apiQueueTaskDelete(params: object) {
+    return request.post({ url: '/maint.queue/delete', params })
 }

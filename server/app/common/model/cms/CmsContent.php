@@ -5,37 +5,66 @@ declare(strict_types=1);
 namespace app\common\model\cms;
 
 /**
- * 文章正文模型（cms_content）
+ * 通用内容正文模型（cms_content）
  *
- * 正文从 cms_article 里拆出来单独存放：文章表只留列表与详情页头部要用的短字段，
- * 避免 mediumtext 正文把表撑大、拖慢列表查询与 count。
- * 一篇文章对应一条正文，主键直接是 article_id，不做自增。
+ * 正文单独成表：文章表、栏目表都只存 cms_content.id（content_id），
+ * 正文的 mediumtext 不参与列表查询与 count，文章表也不会被正文撑大。
+ * 单页栏目与协议页同样引用这张表，一个内容 ID 就能同时服务文章和栏目。
  *
- * @property int    $article_id 文章ID
- * @property string $content    文章正文
+ * @property int    $id      内容ID
+ * @property string $content 正文
  */
 class CmsContent extends \app\BaseModel
 {
-    // 主键由文章ID 指定，不是自增列
-    protected $pk      = 'article_id';
-    protected $autoInc = false;
-
     /**
-     * 写入或更新正文
+     * 保存正文，返回内容ID
      *
-     * @param int    $articleId
      * @param string $content 已清洗过的正文
-     * @return void
+     * @param int    $id      已有内容ID，传 0 表示新建
+     * @return int
      */
-    public static function saveContent(int $articleId, string $content): void
+    public static function saveContent(string $content, int $id = 0): int
     {
-        $row = self::findOrEmpty($articleId);
-        if ($row->isEmpty()) {
-            self::create(['article_id' => $articleId, 'content' => $content]);
+        if ($id > 0) {
+            $row = self::findOrEmpty($id);
+            if (!$row->isEmpty()) {
+                $row->save(['content' => $content]);
 
-            return;
+                return $id;
+            }
         }
 
-        $row->save(['content' => $content]);
+        $row = self::create(['content' => $content]);
+
+        return (int) $row->id;
+    }
+
+    /**
+     * 读取正文
+     *
+     * @param int $id 内容ID
+     * @return string
+     */
+    public static function contentOf(int $id): string
+    {
+        if ($id <= 0) {
+            return '';
+        }
+
+        return (string) (self::where('id', $id)->value('content') ?? '');
+    }
+
+    /**
+     * 按内容ID批量删除
+     *
+     * @param array $ids
+     * @return void
+     */
+    public static function removeByIds(array $ids): void
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (!empty($ids)) {
+            self::destroy($ids);
+        }
     }
 }

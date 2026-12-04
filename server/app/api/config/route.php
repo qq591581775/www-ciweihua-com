@@ -11,11 +11,11 @@
 return [
     'middleware' => [
         // 控制器存在性校验：解析不出 BaseController 子类当场 404，防止未注册路径绕过后续链
-        \app\common\middleware\InitMiddleware::class,
+        \app\api\middleware\InitMiddleware::class,
         // 接口限流：写接口按「IP + 路由 + 身份」滑动窗口计数，超限返回 429
-        \app\common\middleware\RateLimitMiddleware::class,
+        \app\api\middleware\RateLimitMiddleware::class,
         // 请求锁：写接口按「IP + 路由 + 请求体摘要」加 8 秒 TTL 锁，拦前端连点与并发重复提交
-        \app\common\middleware\RequestLockMiddleware::class,
+        \app\api\middleware\RequestLockMiddleware::class,
         // 登录校验：按 token 查用户缓存并写 request 身份；免登录动作由 $noNeedLogin 豁免
         \app\api\middleware\LoginMiddleware::class,
     ],

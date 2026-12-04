@@ -28,7 +28,7 @@ class CronCommand extends Command
     protected function configure(): void
     {
         $this->setName('cron:run')
-            ->setDescription('计划任务调度：扫描 maint_cron_task 并执行到期任务')
+            ->setDescription('计划任务调度：扫描 maint_cron 并执行到期任务')
             ->addOption('once', null, Option::VALUE_NONE, '只执行一轮即退出')
             ->addOption('sleep', null, Option::VALUE_OPTIONAL, '轮询间隔秒数（默认 60）', '60')
             ->addOption('limit', null, Option::VALUE_OPTIONAL, '单轮最多执行任务数（默认 50）', '50');

@@ -369,7 +369,7 @@ const SIZE_STORE_KEY = 'user-index-table-size'
 
 const detailRef = shallowRef<InstanceType<typeof DetailDrawer>>()
 const showSearch = ref(true)
-const searchExpanded = ref(false)
+const searchExpanded = ref(true)
 const selectedIds = ref<number[]>([])
 // 批量改归属的两个下拉：只承载选择，落库后立刻清空，不做持久值
 const batchGroupId = ref<number | undefined>(undefined)

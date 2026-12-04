@@ -242,7 +242,7 @@ const stat = reactive<Record<string, number>>({})
 const editRef = shallowRef<InstanceType<typeof EditPopup>>()
 const showSearch = ref(true)
 const showEdit = ref(false)
-const searchExpanded = ref(false)
+const searchExpanded = ref(true)
 const statusOptions = ref<{ value: number; label: string; color: string }[]>([
     { value: 1, label: '显示', color: 'success' },
     { value: 0, label: '隐藏', color: 'info' }

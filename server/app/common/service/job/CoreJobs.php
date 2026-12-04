@@ -78,7 +78,7 @@ final class CoreJobs
         JobRegistry::register('cron', 'queue:prune', static function (array $params): string {
             $days  = max(1, (int) ($params['days'] ?? 7));
             $before = date('Y-m-d H:i:s', time() - $days * 86400);
-            $tasks = Db::name('maint_queue_task')->where('create_time', '<', $before)->delete();
+            $tasks = Db::name('maint_queue')->where('create_time', '<', $before)->delete();
             $logs  = Db::name('maint_queue_log')->where('create_time', '<', $before)->delete();
 
             return sprintf('清理队列任务 %d 条、日志 %d 条', $tasks, $logs);

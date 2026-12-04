@@ -289,7 +289,7 @@ const SIZE_STORE_KEY = 'cms-comment-table-size'
 
 const auditOptions = ref<DictOption[]>([])
 const showSearch = ref(true)
-const searchExpanded = ref(false)
+const searchExpanded = ref(true)
 const tableSize = ref<TableSize>('default')
 const auditVisible = ref(false)
 const auditId = ref(0)

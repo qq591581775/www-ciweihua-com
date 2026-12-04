@@ -10,6 +10,7 @@ use app\common\enum\cms\CmsStatusEnum;
 use app\common\exception\BusinessException;
 use app\common\model\cms\CmsArticle;
 use app\common\model\cms\CmsCategory;
+use app\common\model\cms\CmsContent;
 use app\common\logic\sys\SysFileLogic;
 use app\common\service\security\HtmlSanitizerService;
 use app\common\service\cms\SeoSnapshotService;
@@ -129,7 +130,8 @@ class CmsCategoryLogic extends BaseLogic
             return [];
         }
 
-        $data = $category->append(self::APPEND_FIELDS)->toArray();
+        $data            = $category->append(self::APPEND_FIELDS)->toArray();
+        $data['content'] = CmsContent::contentOf((int) ($data['content_id'] ?? 0));
         // 删栏目要先移文，详情页把挂了多少篇摆出来，管理员点删除前就知道会不会被拦
         $data['article_count'] = CmsArticle::where('cid', (int) $category->id)->count();
 
@@ -198,7 +200,7 @@ class CmsCategoryLogic extends BaseLogic
                 'pid',
                 'name',
                 'type',
-                'content',
+                'content_id',
                 'description',
                 'image',
                 'seo_title',
@@ -212,8 +214,10 @@ class CmsCategoryLogic extends BaseLogic
             return [];
         }
 
-        $row = $category->toArray();
-        $row['content'] = HtmlSanitizerService::clean((string) ($row['content'] ?? ''));
+        $row            = $category->toArray();
+        $row['content'] = HtmlSanitizerService::clean(
+            CmsContent::contentOf((int) ($row['content_id'] ?? 0))
+        );
 
         return $row;
     }
@@ -238,7 +242,7 @@ class CmsCategoryLogic extends BaseLogic
                 'id',
                 'name',
                 'slug',
-                'content',
+                'content_id',
                 'description',
                 'seo_title',
                 'seo_keywords',
@@ -251,9 +255,10 @@ class CmsCategoryLogic extends BaseLogic
             return [];
         }
 
-        $row = $category->toArray();
-        $row['content'] = HtmlSanitizerService::clean((string) ($row['content'] ?? ''));
-
+        $row            = $category->toArray();
+        $row['content'] = HtmlSanitizerService::clean(
+            CmsContent::contentOf((int) ($row['content_id'] ?? 0))
+        );
 
         if (!empty($version)) {
             $row['version_id']     = (int) $version['id'];
@@ -276,7 +281,11 @@ class CmsCategoryLogic extends BaseLogic
      */
     public static function add(array $params): array
     {
-        $category = CmsCategory::create(self::writeData($params));
+        $category  = CmsCategory::create(self::writeData($params));
+        $contentId = self::saveContentOf($params, $category);
+        if ($contentId > 0) {
+            $category->save(['content_id' => $contentId]);
+        }
         SeoSnapshotService::syncCategory((int) $category->id);
 
         return ['id' => (int) $category->id];
@@ -300,6 +309,13 @@ class CmsCategoryLogic extends BaseLogic
         self::assertNotDescendant((int) $params['id'], (int) $data['pid']);
 
         $category->save($data);
+
+        if (array_key_exists('content', $params)) {
+            $contentId = self::saveContentOf($params, $category);
+            if ($contentId !== (int) ($category->content_id ?? 0)) {
+                $category->save(['content_id' => $contentId]);
+            }
+        }
 
         SeoSnapshotService::syncCategory((int) $category->id);
 
@@ -329,7 +345,9 @@ class CmsCategoryLogic extends BaseLogic
             throw new BusinessException('栏目「' . self::names($usedByChild) . '」下仍有子栏目，请先删除子栏目');
         }
 
+        $contentIds = CmsCategory::whereIn('id', $ids)->column('content_id');
         CmsCategory::destroy($ids);
+        CmsContent::removeByIds($contentIds);
 
         foreach ($ids as $id) {
             SeoSnapshotService::syncCategory((int) $id);
@@ -382,12 +400,6 @@ class CmsCategoryLogic extends BaseLogic
             'link_url'        => trim((string) ($params['link_url'] ?? '')),
             'slug'            => CmsCategoryTypeEnum::AGREEMENT->value === $type
                 ? strtolower(trim((string) ($params['slug'] ?? '')))
-                : null,
-            'content'         => in_array($type, [
-                CmsCategoryTypeEnum::SINGLE->value,
-                CmsCategoryTypeEnum::AGREEMENT->value,
-            ], true)
-                ? HtmlSanitizerService::clean((string) ($params['content'] ?? ''))
                 : null,
             'seo_title'       => trim((string) ($params['seo_title'] ?? '')),
             'seo_keywords'    => trim((string) ($params['seo_keywords'] ?? '')),
@@ -466,5 +478,32 @@ class CmsCategoryLogic extends BaseLogic
         $names = CmsCategory::whereIn('id', $ids)->column('name');
 
         return implode('、', array_filter($names));
+    }
+
+    /**
+     * 单页/协议栏目保存正文，返回内容ID；其它类型不写正文
+     *
+     * @param array $params
+     * @param \app\common\model\cms\CmsCategory $category
+     * @return int
+     */
+    private static function saveContentOf(array $params, $category): int
+    {
+        $type = (string) ($params['type'] ?? $category->type ?? '');
+        if (!in_array($type, [
+            CmsCategoryTypeEnum::SINGLE->value,
+            CmsCategoryTypeEnum::AGREEMENT->value,
+        ], true)) {
+            return (int) ($category->content_id ?? 0);
+        }
+
+        if (!array_key_exists('content', $params)) {
+            return (int) ($category->content_id ?? 0);
+        }
+
+        return CmsContent::saveContent(
+            HtmlSanitizerService::clean((string) $params['content']),
+            (int) ($category->content_id ?? 0)
+        );
     }
 }
