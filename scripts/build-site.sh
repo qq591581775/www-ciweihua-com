@@ -64,3 +64,11 @@ echo "构建完成：$WEB_ROOT"
 [ -f "$WEB_ROOT/index.php" ] && echo "  入口：www/index.php"
 [ -f "$WEB_ROOT/admin/index.html" ] && echo "  后台：www/admin/index.html"
 exit 0
+
+# ---------- 兜底：站点 favicon ----------
+# 前台构建偶发会把 favicon.ico 漏在产物外（Nuxt 预渲染遇到自定义 publicDir 时），
+# 这里以 home/public/favicon.ico 为准补一次，保证 www/favicon.ico 一定存在。
+if [ ! -f "$WEB_ROOT/favicon.ico" ] && [ -f "$REPO_ROOT/home/public/favicon.ico" ]; then
+  cp "$REPO_ROOT/home/public/favicon.ico" "$WEB_ROOT/favicon.ico"
+  log "已补齐 favicon.ico"
+fi
