@@ -601,7 +601,6 @@ INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `i
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (62,57,'A','详情','','cms.category/detail',0,0,'2026-11-03 18:25:36','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (63,50,'C','协议管理','','cms.category/lists',0,1,'2026-11-14 22:04:12','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (64,63,'A','重建SEO','','cms.seo/rebuild',0,1,'2026-11-15 03:00:00','2026-11-15 13:58:39');
-INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (65,63,'A','版本详情','','cms.agreementVersion/detail',0,1,'2026-11-15 03:00:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (66,50,'C','单页管理','','cms.category/lists',0,1,'2026-11-15 00:00:00','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (67,50,'C','评论管理','','cms.comment/lists',0,1,'2026-11-03 18:25:36','2026-11-15 13:58:39');
 INSERT INTO `admin_menu` (`id`, `pid`, `type`, `name`, `icon`, `url`, `sort`, `is_show`, `create_time`, `update_time`) VALUES (68,67,'A','删除','','cms.comment/delete',0,0,'2026-11-03 18:25:36','2026-11-15 13:58:39');
@@ -740,7 +739,6 @@ INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,61);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,62);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,63);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,64);
-INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,65);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,66);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,67);
 INSERT INTO `admin_menu_map` (`role_id`, `menu_id`) VALUES (1,68);
