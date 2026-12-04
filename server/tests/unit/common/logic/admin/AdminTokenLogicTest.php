@@ -20,7 +20,6 @@ class AdminTokenLogicTest extends TestCase
     private function makeAdmin(string $prefix = 'token'): Admin
     {
         return Admin::create([
-            'nickname' => $prefix . '用户',
             'username' => $prefix . '_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,
@@ -102,7 +101,7 @@ class AdminTokenLogicTest extends TestCase
         $admin = $this->makeAdmin('列表');
         AdminTokenLogic::setToken((int) $admin->id, TerminalEnum::ADMIN->value);
 
-        $result = (new AdminTokenLogic())->lists(['admin_name' => $admin->nickname]);
+        $result = (new AdminTokenLogic())->lists(['admin_name' => $admin->username]);
 
         $this->assertGreaterThanOrEqual(1, $result['count']);
         $this->assertArrayHasKey('admin_name', $result['lists'][0]);

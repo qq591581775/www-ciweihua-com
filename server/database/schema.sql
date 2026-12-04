@@ -14,7 +14,6 @@ SET NAMES utf8mb4;
 
 CREATE TABLE `admin` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `nickname` varchar(32) NOT NULL DEFAULT '' COMMENT '昵称',
   `avatar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '用户头像',
   `username` varchar(32) NOT NULL DEFAULT '' COMMENT '用户名',
   `mobile` varchar(11) NOT NULL DEFAULT '' COMMENT '手机号',

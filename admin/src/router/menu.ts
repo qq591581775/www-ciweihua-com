@@ -40,12 +40,13 @@ const ROUTE_OVERRIDES: Record<string, { path?: string; component?: string }> = {
     'cms.category/lists|协议管理': { path: 'agreement', component: 'cms/agreement/index' },
     'cms.category/lists|单页管理': { path: 'page', component: 'cms/page/index' },
     'cms.tag/lists|自动内联': { path: 'inline', component: 'cms/inline/index' },
-    'sys.config/website|网页端配置': { path: 'config', component: 'config' },
-    'sys.config/website|移动端': { path: 'mobile', component: 'config' },
+    'sys.config/website|网页端配置': { path: 'config', component: 'sys/config/index' },
+    'sys.config/website|移动端': { path: 'mobile', component: 'sys/config/index' },
+    'sys.file/lists|素材管理': { path: 'file', component: 'sys/file/index' },
     'maint.queue/lists|任务管理': { path: 'task', component: 'maint/task' },
     'maint.cron/lists|计划任务': { path: 'cron', component: 'maint/cron' },
     'maint.queueLog/lists|执行日志': { path: 'log', component: 'maint/log' },
-    'sys.integration/options|集成中心': { path: 'index', component: 'integration' },
+    'sys.integration/options|集成中心': { path: 'index', component: 'sys/integration/index' },
     'maint.system/info|系统信息': { path: 'info', component: 'maint/info' }
 }
 

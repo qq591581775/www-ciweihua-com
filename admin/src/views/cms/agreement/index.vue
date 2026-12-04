@@ -54,6 +54,11 @@
                         重建 SEO
                     </el-button>
                 </div>
+                <div class="flex items-center space-x-2 shrink-0">
+                    <el-tooltip content="刷新" placement="top">
+                        <el-button circle @click="getLists"><icon name="el-icon-RefreshRight" /></el-button>
+                    </el-tooltip>
+                </div>
                 <span class="text-sm text-tx-secondary">协议不进入资讯列表，前台使用无页头页脚的独立页面，适合注册协议、用户协议、隐私协议</span>
             </div>
 

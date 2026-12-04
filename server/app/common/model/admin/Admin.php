@@ -13,7 +13,6 @@ use app\common\logic\sys\SysFileLogic;
  * 管理员账号模型（表名 admin）
  *
  * @property int    $id          主键
- * @property string $nickname    昵称
  * @property string $avatar      用户头像
  * @property string $username    用户名
  * @property string $mobile      手机号

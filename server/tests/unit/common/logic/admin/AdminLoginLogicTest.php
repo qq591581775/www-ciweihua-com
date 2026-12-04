@@ -21,7 +21,6 @@ class AdminLoginLogicTest extends TestCase
     private function makeAdmin(string $prefix = 'login'): Admin
     {
         return Admin::create([
-            'nickname' => $prefix . '用户',
             'username' => $prefix . '_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,

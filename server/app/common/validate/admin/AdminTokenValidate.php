@@ -21,7 +21,7 @@ class AdminTokenValidate extends BaseValidate
      */
     protected $rule = [
         'id'           => 'require|checkToken',
-        // 「管理员」框关键词由 logic 侧同时命中 管理员ID/昵称
+        // 「管理员」框关键词由 logic 侧同时命中 管理员ID/用户名
         'admin_name'   => 'max:100',
         'admin_id'     => 'integer',
         'token'        => 'max:255',

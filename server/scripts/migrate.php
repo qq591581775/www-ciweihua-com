@@ -349,4 +349,10 @@ if ($defaultAdminId > 0) {
     $log[] = '默认管理员 admin 菜单授权已补齐（新增 ' . $stmt->rowCount() . ' 条）';
 }
 
+// ---------- 10. admin 表去掉 nickname 列 ----------
+if (tbl($pdo, $db, 'admin') && col($pdo, $db, 'admin', 'nickname')) {
+    $pdo->exec('ALTER TABLE `admin` DROP COLUMN `nickname`');
+    $log[] = 'admin.nickname 已删除（显示名统一用 username）';
+}
+
 echo $db . " 迁移完成\n  " . implode("\n  ", $log) . "\n";

@@ -18,8 +18,8 @@ use think\facade\Config;
 class AdminTokenLogic extends BaseLogic
 {
     // 列表/详情关联带出的管理员列：整行 admin 会把 password 哈希等 12 列一起塞进响应，
-    // 界面只用得上昵称与用户名
-    protected const ADMIN_FIELDS = ['id', 'nickname', 'username'];
+    // 界面只用得上用户名
+    protected const ADMIN_FIELDS = ['id', 'username'];
 
     /**
      * 令牌列表
@@ -50,8 +50,7 @@ class AdminTokenLogic extends BaseLogic
         if ('' !== $adminKeyword) {
             $like     = '%' . $adminKeyword . '%';
             $adminIds = Admin::where(function ($q) use ($like, $adminKeyword) {
-                $q->where('nickname', 'like', $like)
-                ;
+                $q->where('username', 'like', $like);
                 if (ctype_digit($adminKeyword)) {
                     $q->whereOr('id', (int) $adminKeyword);
                 }
@@ -59,12 +58,12 @@ class AdminTokenLogic extends BaseLogic
             $where[] = ['admin_id', 'in', $adminIds ?: [0]];
         }
 
-        // 快捷关键词：匹配管理员昵称（含纯数字命中管理员ID）或令牌
+        // 快捷关键词：匹配管理员用户名（含纯数字命中管理员ID）或令牌
         $keyword = trim((string) ($params['keyword'] ?? ''));
         if ('' !== $keyword) {
             $like     = '%' . $keyword . '%';
             $adminIds = Admin::where(function ($q) use ($like, $keyword) {
-                $q->where('nickname', 'like', $like);
+                $q->where('username', 'like', $like);
                 if (ctype_digit($keyword)) {
                     $q->whereOr('id', (int) $keyword);
                 }
@@ -89,7 +88,7 @@ class AdminTokenLogic extends BaseLogic
 
         // 令牌表不存管理员姓名，这里从关联拍平一份，供后台列表与导出直接取用
         foreach ($lists as &$item) {
-            $item['admin_name']     = $item['admin']['nickname'] ?? '';
+            $item['admin_name']     = $item['admin']['username'] ?? '';
             $item['admin_username'] = $item['admin']['username'] ?? '';
             unset($item['admin']);
         }

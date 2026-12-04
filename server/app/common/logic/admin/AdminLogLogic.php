@@ -19,7 +19,7 @@ class AdminLogLogic extends BaseLogic
     private const SECRET_PATTERN = '/password|secret|token|private_key|access_key/i';
 
     /** 列表/详情关联带出的管理员列：整行 admin 会把 password 哈希等列一起塞进响应，界面只用得上这几栏 */
-    private const ADMIN_FIELDS = ['id', 'nickname', 'username'];
+    private const ADMIN_FIELDS = ['id', 'username'];
 
     /**
      * 记录一条后台登录日志（成功与失败都记）
@@ -134,13 +134,12 @@ class AdminLogLogic extends BaseLogic
             };
         }
 
-        // 管理员关键词：同一个输入框匹配管理员ID/昵称/用户名/手机号
+        // 管理员关键词：同一个输入框匹配管理员ID/用户名/手机号
         $adminKeyword = trim((string) ($params['admin_keyword'] ?? ''));
         if ('' !== $adminKeyword) {
             $like     = '%' . $adminKeyword . '%';
             $adminIds = Admin::where(function ($q) use ($like, $adminKeyword) {
-                $q->where('nickname', 'like', $like)
-                    ->whereOr('username', 'like', $like)
+                $q->where('username', 'like', $like)
                     ->whereOr('mobile', 'like', $like)
                 ;
                 if (ctype_digit($adminKeyword)) {
@@ -161,7 +160,7 @@ class AdminLogLogic extends BaseLogic
 
         // 日志表不存管理员姓名，这里从关联拍平一份，供后台列表与导出直接取用
         foreach ($lists as &$item) {
-            $item['admin_name']     = $item['admin']['nickname'] ?? '';
+            $item['admin_name']     = $item['admin']['username'] ?? '';
             $item['admin_username'] = $item['admin']['username'] ?? '';
             $item['terminal_desc']  = TerminalEnum::tryFrom((string) ($item['terminal'] ?? ''))?->label() ?? '';
             unset($item['admin']);
@@ -189,7 +188,7 @@ class AdminLogLogic extends BaseLogic
         }
 
         $data          = $row->toArray();
-        $data['admin_name']     = $data['admin']['nickname'] ?? '';
+        $data['admin_name']     = $data['admin']['username'] ?? '';
         $data['admin_username'] = $data['admin']['username'] ?? '';
         $data['terminal_desc']  = TerminalEnum::tryFrom((string) ($data['terminal'] ?? ''))?->label() ?? '';
         unset($data['admin']);

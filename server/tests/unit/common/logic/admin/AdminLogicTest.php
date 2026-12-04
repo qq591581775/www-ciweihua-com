@@ -19,7 +19,6 @@ class AdminLogicTest extends TestCase
     private function makeAdmin(string $prefix = 'admin', array $extra = []): Admin
     {
         return Admin::create(array_merge([
-            'nickname' => $prefix . '用户',
             'username' => $prefix . '_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,
@@ -30,14 +29,14 @@ class AdminLogicTest extends TestCase
     {
         $roleId = AdminRoleLogic::add(['name' => '测试角色']) ? AdminRoleLogic::getAllData()[0]['id'] : 0;
 
+        $username = 'add_' . substr(uniqid(), -6);
         AdminLogic::add([
-            'nickname' => '新增用户',
-            'username' => 'add_' . substr(uniqid(), -6),
+            'username' => $username,
             'password' => '123456',
             'role_id'  => $roleId ? [$roleId] : [],
         ]);
 
-        $admin = Admin::where('nickname', '新增用户')->findOrEmpty();
+        $admin = Admin::where('username', $username)->findOrEmpty();
         $this->assertFalse($admin->isEmpty(), '应能查到新增的管理员');
 
         $roleIds = AdminRoleMap::where('admin_id', $admin->id)->column('role_id');
@@ -53,7 +52,6 @@ class AdminLogicTest extends TestCase
 
         $this->expectException(BusinessException::class);
         AdminLogic::add([
-            'nickname' => '重复用户2',
             'username' => $username,
             'password' => '123456',
         ]);
@@ -64,16 +62,16 @@ class AdminLogicTest extends TestCase
         $roleId = AdminRoleLogic::add(['name' => '编辑角色']) ? AdminRoleLogic::getAllData()[0]['id'] : 0;
         $admin  = $this->makeAdmin('编辑用户');
 
+        $newUsername = 'edit_' . substr(uniqid(), -6);
         AdminLogic::edit([
             'id'       => $admin->id,
-            'nickname' => '改后昵称',
-            'username' => $admin->username,
+            'username' => $newUsername,
             'status'   => 1,
             'role_id'  => $roleId ? [$roleId] : [],
         ]);
 
         $updated = Admin::find($admin->id);
-        $this->assertSame('改后昵称', $updated->nickname);
+        $this->assertSame($newUsername, $updated->username);
         $roleIds = AdminRoleMap::where('admin_id', $admin->id)->column('role_id');
         if ($roleId) {
             $this->assertContains($roleId, $roleIds);
@@ -86,7 +84,6 @@ class AdminLogicTest extends TestCase
 
         AdminLogic::edit([
             'id'       => $admin->id,
-            'nickname' => $admin->nickname,
             'username' => $admin->username,
             'status'   => 1,
             'role_id'  => [],
@@ -119,9 +116,9 @@ class AdminLogicTest extends TestCase
 
     public function testListsReturnsAdminsWithRoleName(): void
     {
-        $this->makeAdmin('列表用户');
+        $admin = $this->makeAdmin('列表用户');
 
-        $result = (new AdminLogic())->lists(['nickname' => '列表用户']);
+        $result = (new AdminLogic())->lists(['username' => $admin->username]);
 
         $this->assertGreaterThanOrEqual(1, $result['count']);
         $this->assertArrayHasKey('role_list', $result['lists'][0]);

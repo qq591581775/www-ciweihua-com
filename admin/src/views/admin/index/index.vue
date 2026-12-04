@@ -9,9 +9,6 @@
                     <el-form-item class="user-sub-search-item" label="用户名">
                         <el-input v-model="queryParams.username" placeholder="请输入用户名" clearable @keyup.enter="resetPage" />
                     </el-form-item>
-                    <el-form-item class="user-sub-search-item" label="昵称">
-                        <el-input v-model="queryParams.nickname" placeholder="请输入昵称" clearable @keyup.enter="resetPage" />
-                    </el-form-item>
                     <el-form-item class="user-sub-search-item" label="角色">
                         <el-select v-model="queryParams.role_id" placeholder="全部" clearable>
                             <el-option
@@ -68,6 +65,7 @@
                     <el-button v-perms="['admin/add']" type="primary" @click="handleAdd">新增</el-button>
                 </div>
                 <list-toolbar
+                    @refresh="getLists"
                     v-model:show-search="showSearch"
                     v-model:density="tableSize"
                     :column-options="visibleColumnOptions"
@@ -103,14 +101,13 @@
                 </el-table-column>
                 <el-table-column
                     v-if="isColVisible('account')"
-                    label="昵称 / 用户名"
+                    label="用户名"
                     min-width="200"
                     class-name="user-sub-stack-col"
                 >
                     <template #default="{ row }">
                         <div class="user-sub-cell-stack">
-                            <div class="user-sub-cell-stack__main">昵称：{{ row.nickname || '-' }}</div>
-                            <div>用户名：{{ row.username || '-' }}</div>
+                            <div class="user-sub-cell-stack__main">{{ row.username || '-' }}</div>
                         </div>
                     </template>
                 </el-table-column>
@@ -285,7 +282,7 @@ const { tableSize, columnOptions } = useTablePreference(
     [
     { key: 'id', label: 'ID', visible: true },
     { key: 'avatar', label: '头像', visible: true },
-    { key: 'account', label: '昵称 / 用户名', visible: true },
+    { key: 'account', label: '用户名', visible: true },
     { key: 'contact', label: '手机号 / 邮箱', visible: true },
     { key: 'role', label: '角色', visible: true },
     { key: 'status', label: '状态', visible: true },
@@ -304,7 +301,6 @@ const visibleColumnOptions = computed(() =>
 const queryParams = reactive({
     id: '',
     username: '',
-    nickname: '',
     mobile: '',
     email: '',
     keyword: '',

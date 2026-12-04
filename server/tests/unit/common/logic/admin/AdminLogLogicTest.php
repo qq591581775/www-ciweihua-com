@@ -28,7 +28,6 @@ class AdminLogLogicTest extends TestCase
     public function testListsFlattensAdminAndTerminalLabel(): void
     {
         $admin = Admin::create([
-            'nickname' => '日志管理员',
             'username' => 'log_admin_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,
@@ -55,7 +54,6 @@ class AdminLogLogicTest extends TestCase
     public function testDetailReturnsAdminNameAndTerminal(): void
     {
         $admin = Admin::create([
-            'nickname' => '详情管理员',
             'username' => 'detail_admin_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,

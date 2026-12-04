@@ -5,7 +5,7 @@
                  派生栏贴着自己的来源列（管理员姓名跟在管理员ID后，状态紧跟过期时间，状态就是它算出来的） -->
             <el-descriptions-item label="ID" label-width="88px">{{ detailData.id }}</el-descriptions-item>
             <el-descriptions-item label="管理员ID">{{ detailData.admin_id }}</el-descriptions-item>
-            <el-descriptions-item label="管理员">{{ detailData.admin?.nickname || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="管理员">{{ detailData.admin?.username || '-' }}</el-descriptions-item>
             <el-descriptions-item label="终端">
                 <el-tag :type="tagType(detailData.terminal_color)" size="small">
                     {{ detailData.terminal_desc || '-' }}

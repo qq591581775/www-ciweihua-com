@@ -28,12 +28,6 @@
                 </div>
             </el-form-item>
 
-            <el-form-item label="昵称：" prop="nickname">
-                <div class="w-80">
-                    <el-input v-model="formData.nickname" placeholder="请输入昵称" />
-                </div>
-            </el-form-item>
-
             <el-form-item label="当前密码：" prop="password_old">
                 <div class="w-80">
                     <el-input
@@ -92,7 +86,6 @@ const formData = reactive({
     username: '', // 用户名
     mobile: '',
     email: '',
-    nickname: '', // 昵称
     password_old: '', // 当前密码
     password: '', // 新的密码
     password_confirm: '' // 确定密码
@@ -107,13 +100,6 @@ const rules = reactive<object>({
             trigger: ['change']
         }
     ],
-    nickname: [
-        {
-            required: true,
-            message: '请输入昵称',
-            trigger: ['blur']
-        }
-    ]
 })
 
 // 打开弹窗
@@ -129,7 +115,6 @@ const resetForm = () => {
     formData.username = ''
     formData.mobile = ''
     formData.email = ''
-    formData.nickname = ''
     formData.password_old = ''
     formData.password = ''
     formData.password_confirm = ''

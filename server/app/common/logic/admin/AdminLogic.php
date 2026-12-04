@@ -31,7 +31,6 @@ class AdminLogic extends BaseLogic
         $where = $this->buildWhere($params, [
             'id'          => 'int',
             'username'    => 'like',
-            'nickname'    => 'like',
             'mobile'      => 'like',
             'email'       => 'like',
             'status'      => 'int',
@@ -53,7 +52,7 @@ class AdminLogic extends BaseLogic
         $count = Admin::where($where)->count();
 
         $field = [
-            'id', 'nickname', 'username', 'mobile', 'email', 'create_time', 'update_time', 'status',
+            'id', 'username', 'mobile', 'email', 'create_time', 'update_time', 'status',
             'avatar',
         ];
 
@@ -107,7 +106,6 @@ class AdminLogic extends BaseLogic
             $avatar        = !empty($params['avatar']) ? SysFileLogic::setFileUrl($params['avatar']) : $defaultAvatar;
 
             $admin = Admin::create([
-                'nickname' => $params['nickname'],
                 'username' => $params['username'],
                 'mobile'   => $params['mobile'] ?? '',
                 'email'    => $params['email'] ?? '',
@@ -143,7 +141,6 @@ class AdminLogic extends BaseLogic
             // 基础信息
             $data = [
                 'id'       => $params['id'],
-                'nickname' => $params['nickname'],
                 'username' => $params['username'],
                 'mobile'   => $params['mobile'] ?? '',
                 'email'    => $params['email'] ?? '',
@@ -273,7 +270,7 @@ class AdminLogic extends BaseLogic
     public static function detail($params, $action = 'detail'): array
     {
         $admin = Admin::field([
-            'id', 'username', 'mobile', 'email', 'nickname', 'status', 'avatar',
+            'id', 'username', 'mobile', 'email', 'status', 'avatar',
             'create_time', 'update_time',
         ])->findOrEmpty($params['id'])
             ->append(['role_id', 'root', 'avatar_desc', 'status_desc', 'status_color'])
@@ -300,7 +297,6 @@ class AdminLogic extends BaseLogic
     {
         $data = [
             'id'     => $params['admin_id'],
-            'nickname' => $params['nickname'],
             'avatar' => SysFileLogic::setFileUrl($params['avatar']),
             'mobile' => $params['mobile'] ?? '',
             'email'  => $params['email'] ?? '',

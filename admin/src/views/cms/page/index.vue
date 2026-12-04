@@ -46,6 +46,11 @@
                         新增单页
                     </el-button>
                 </div>
+                <div class="flex items-center space-x-2 shrink-0">
+                    <el-tooltip content="刷新" placement="top">
+                        <el-button circle @click="getLists"><icon name="el-icon-RefreshRight" /></el-button>
+                    </el-tooltip>
+                </div>
                 <span class="text-sm text-tx-secondary">单页不进入资讯列表，适合品牌故事、帮助中心、联系我们这类固定内容</span>
             </div>
 

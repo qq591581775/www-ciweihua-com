@@ -60,6 +60,7 @@
                     </el-button>
                 </div>
                 <list-toolbar
+                    @refresh="getLists"
                     v-model:show-search="showSearch"
                     v-model:density="tableSize"
                     :column-options="columnOptions"

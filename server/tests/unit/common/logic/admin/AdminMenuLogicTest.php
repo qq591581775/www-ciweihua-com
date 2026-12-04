@@ -145,7 +145,6 @@ class AdminMenuLogicTest extends TestCase
     {
         // 超管 id=1 会被 is_super_admin 判为超管，用非超管账号
         $admin = Admin::create([
-            'nickname' => '权限用户',
             'username' => 'perm_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,
@@ -159,7 +158,6 @@ class AdminMenuLogicTest extends TestCase
     public function testGetAuthByAdminIdReturnsUrls(): void
     {
         $admin = Admin::create([
-            'nickname' => '授权用户',
             'username' => 'auth_' . substr(uniqid(), -6),
             'password' => create_password('123456'),
             'status'   => 1,

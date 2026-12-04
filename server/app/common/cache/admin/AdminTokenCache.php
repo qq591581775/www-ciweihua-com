@@ -81,7 +81,6 @@ class AdminTokenCache extends BaseCache
         $adminInfo = [
             'admin_id'   => $admin->id,
             'root'       => is_super_admin((int) $admin->id) ? 1 : 0,
-            'nickname'   => $admin->nickname,
             'username'   => $admin->username,
             'role_name'  => $roleName,
             'role_id'    => $admin->role_id,

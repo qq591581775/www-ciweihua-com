@@ -63,6 +63,9 @@
             <div class="flex items-center justify-between mb-4 gap-3">
                 <div class="text-tx-secondary">每次投递都会留一条记录，站内通知即在此查看。</div>
                 <div class="flex items-center space-x-2 shrink-0">
+                    <el-tooltip content="刷新" placement="top">
+                        <el-button circle @click="getLists"><icon name="el-icon-RefreshRight" /></el-button>
+                    </el-tooltip>
                 </div>
             </div>
             <el-table v-loading="pager.loading" :data="pager.lists">

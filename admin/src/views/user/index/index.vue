@@ -142,6 +142,9 @@
                     </el-select>
                 </div>
                 <div class="flex items-center space-x-2 shrink-0">
+                    <el-tooltip content="刷新" placement="top">
+                        <el-button circle @click="getLists"><icon name="el-icon-RefreshRight" /></el-button>
+                    </el-tooltip>
                     <export-data
                         :fetch-fun="apiUserIndexLists"
                         :params="queryParams"

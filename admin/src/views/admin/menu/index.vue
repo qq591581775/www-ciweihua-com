@@ -45,6 +45,7 @@
                     <el-button @click="handleExpand">展开/折叠</el-button>
                 </div>
                 <list-toolbar
+                    @refresh="getLists"
                     v-model:show-search="showSearch"
                     v-model:density="tableSize"
                     :column-options="visibleColumnOptions"

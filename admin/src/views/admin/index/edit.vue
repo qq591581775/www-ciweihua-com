@@ -38,11 +38,6 @@
                     </div>
                 </el-form-item>
 
-                <!-- 昵称 -->
-                <el-form-item label="昵称" prop="nickname">
-                    <el-input v-model="formData.nickname" placeholder="请输入昵称" clearable />
-                </el-form-item>
-
                 <!-- 角色选择框 -->
                 <el-form-item label="角色" prop="role_id" v-if="formData.root != 1">
                     <el-select
@@ -116,7 +111,6 @@ const formData = reactive({
     username: '',
     mobile: '',
     email: '',
-    nickname: '',
     role_id: [],
     avatar: '',
     password: '',
@@ -158,13 +152,6 @@ const formRules = reactive({
         {
             pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/,
             message: '用户名须以字母开头，仅含字母、数字、下划线',
-            trigger: ['blur']
-        }
-    ],
-    nickname: [
-        {
-            max: 16,
-            message: '昵称最长16个字符',
             trigger: ['blur']
         }
     ],

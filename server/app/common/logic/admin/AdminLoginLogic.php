@@ -57,7 +57,7 @@ class AdminLoginLogic extends BaseLogic
             AdminLogLogic::recordLogin($admin, true);
 
             return [
-                'nickname'  => (string) ($info['nickname'] ?? ''),
+                'username'  => (string) ($info['username'] ?? ''),
                 'avatar'    => $avatar,
                 'role_name' => (string) ($info['role_name'] ?? ''),
                 'token'     => (string) ($info['token'] ?? ''),

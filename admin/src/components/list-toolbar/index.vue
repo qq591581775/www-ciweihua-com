@@ -1,11 +1,14 @@
-<!-- 列表页右上角公共操作按钮组：导出 / 表格密度 / 列设置。
-     快捷搜索、搜索切换、刷新、全屏四个入口已按统一口径移除：搜索统一走页面顶部的高级筛选卡片，
-     刷新交给查询按钮与分页切换，全屏不再提供，避免同一功能多处入口。
+<!-- 列表页右上角公共操作按钮组：刷新 / 导出 / 表格密度 / 列设置。
+     快捷搜索、搜索切换、全屏三个入口已按统一口径移除：搜索统一走页面顶部的高级筛选卡片，
+     全屏不再提供，避免同一功能多处入口。
      因此 showSearch / quickKeyword / showFullscreen 等 props 与事件仅作兼容保留，模板不再渲染对应控件。
      其余差异内容用插槽扩展：prepend 在最前，append 在列设置后。 -->
 <template>
     <div class="flex items-center space-x-2 shrink-0">
         <slot name="prepend" />
+        <el-tooltip content="刷新" placement="top">
+            <el-button circle @click="emit('refresh')"><icon name="el-icon-RefreshRight" /></el-button>
+        </el-tooltip>
         <slot name="beforeExport" />
         <template v-if="showTableTools">
             <export-data :fetch-fun="exportFetchFun" :params="exportParams" :page-size="exportPageSize">

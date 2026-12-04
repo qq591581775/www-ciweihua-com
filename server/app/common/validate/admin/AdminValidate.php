@@ -23,12 +23,11 @@ class AdminValidate extends BaseValidate
         'username'         => 'require|length:3,32|regex:username|unique:' . Admin::class,
         'mobile'           => 'checkMobile',
         'email'            => 'checkEmail',
-        'nickname'         => 'length:1,16|unique:' . Admin::class,
         'password'         => 'require|length:6,32|edit',
         'role_id'          => 'require',
         'status'           => 'require|in:0,1|checkAbleStatus',
         // 列表排序白名单：只有这些真实列允许进 order()
-        'sort_field'       => 'in:id,username,mobile,email,nickname,status,create_time,update_time',
+        'sort_field'       => 'in:id,username,mobile,email,status,create_time,update_time',
     ];
 
     protected $regex = [
@@ -47,7 +46,6 @@ class AdminValidate extends BaseValidate
         'username.regex'               => '用户名须以字母开头，仅含字母、数字、下划线',
         'username.unique'              => '用户名已存在',
         'username.max'                 => '用户名长度不能超过64个字符',
-        'nickname.max'                 => '昵称长度不能超过16个字符',
         'page_no.integer'              => '页码必须为整数',
         'page_no.gt'                   => '页码必须大于0',
         'page_size.integer'            => '每页数量必须为整数',
@@ -55,8 +53,6 @@ class AdminValidate extends BaseValidate
         'export.in'                    => '导出参数值错误',
         'password.require'             => '密码不能为空',
         'password.length'              => '密码长度须在6-32位字符',
-        'nickname.length'              => '昵称须在1-16位字符',
-        'nickname.unique'              => '昵称已存在',
         'role_id.require'              => '请选择角色',
         'status.require'               => '请选择状态',
         'status.in'                    => '状态值错误',
@@ -76,19 +72,17 @@ class AdminValidate extends BaseValidate
     public function sceneLists(): self
     {
         return $this->only([
-            'id', 'username', 'nickname', 'mobile', 'email', 'keyword', 'role_id', 'status',
+            'id', 'username', 'mobile', 'email', 'keyword', 'role_id', 'status',
             'create_time_start', 'create_time_end', 'update_time_start', 'update_time_end',
             'page_no', 'page_size', 'export', 'sort_field', 'sort_order',
         ])
             ->remove('id', 'require|checkAdmin')
             ->remove('username', 'require|length|regex|unique')
-            ->remove('nickname', 'require|length|unique')
             ->remove('role_id', 'require')
             ->remove('status', 'require|checkAbleStatus')
             ->remove('mobile', 'checkMobile')
             ->remove('email', 'checkEmail')
             ->append('username', 'max:64')
-            ->append('nickname', 'max:16')
             ->append('mobile', 'max:64')
             ->append('email', 'max:64')
             ->append('keyword', 'max:64')
@@ -156,10 +150,9 @@ class AdminValidate extends BaseValidate
     public function sceneEditSelf(): self
     {
         return $this->only([
-            'nickname', 'avatar', 'mobile', 'email',
+            'avatar', 'mobile', 'email',
             'password', 'password_confirm', 'password_old', 'admin_id',
         ])
-            ->replace('nickname', 'require|length:1,16')
             ->append('avatar', 'require')
             ->replace('password', 'length:6,32|checkSelfPassword')
         ;
