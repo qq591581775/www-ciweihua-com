@@ -223,7 +223,9 @@ function seedTuples(string $schemaFile, string $table, string $pattern): array
     return $m[1] ?? [];
 }
 
-// 菜单：id,pid,type,name,icon,url,sort,is_show。按 url 判重，父先于子（seed 里子 id 恒大于父）
+// 菜单：id,pid,type,name,icon,url,sort,is_show
+// 目录型菜单（如"设置""应用"）url 为空，不能拿 url 当唯一键，否则所有空 url 菜单会撞成同一条，
+// 子菜单的父 id 就查不到、整批被跳过。这里 url 非空按 url 认，url 为空按 pid+name+type 认。
 $menuTuples = seedTuples($schemaFile, 'admin_menu', "\((\d+),(\d+),'([^']*)','([^']*)','([^']*)','([^']*)',(\d+),(\d+),[^\n]*\);");
 if ($menuTuples) {
     $rows = [];
@@ -232,26 +234,49 @@ if ($menuTuples) {
     }
     usort($rows, static fn ($a, $b) => $a[0] <=> $b[0]);
 
-    $existing = [];
-    foreach ($pdo->query('SELECT `id`,`url` FROM `admin_menu`') as $row) {
-        $existing[trim((string) $row['url'])] = (int) $row['id'];
+    $byUrl  = [];
+    $byName = [];
+    foreach ($pdo->query('SELECT `id`,`pid`,`type`,`name`,`url` FROM `admin_menu`') as $row) {
+        $url = trim((string) $row['url']);
+        if ('' !== $url) {
+            $byUrl[$url] = (int) $row['id'];
+        }
+        $byName[(int) $row['pid'] . '|' . $row['name'] . '|' . $row['type']] = (int) $row['id'];
     }
 
     $map   = [];
     $ins   = $pdo->prepare('INSERT INTO `admin_menu` (`pid`,`type`,`name`,`icon`,`url`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,NOW(),NOW())');
     $added = 0;
-    foreach ($rows as [$sid, $pid, $type, $name, $icon, $url, $sort, $show]) {
-        if (isset($existing[$url])) {
-            $map[$sid] = $existing[$url];
-            continue;
+    // 多轮推进：父菜单可能由 seed 里更靠后的行创建，一轮插不完就再扫一轮，直到没有进展
+    $pending = $rows;
+    for ($round = 0; $round < 8 && $pending; ++$round) {
+        $next = [];
+        foreach ($pending as $item) {
+            [$sid, $pid, $type, $name, $icon, $url, $sort, $show] = $item;
+            $url     = (string) $url;
+            $existId = '' !== $url
+                ? (int) ($byUrl[$url] ?? 0)
+                : (int) ($byName[$pid . '|' . $name . '|' . $type] ?? 0);
+            if ($existId > 0) {
+                $map[$sid] = $existId;
+                continue;
+            }
+            if (0 !== $pid && !isset($map[$pid])) {
+                $next[] = $item;
+                continue;
+            }
+            $ins->execute([0 === $pid ? 0 : $map[$pid], $type, $name, $icon, $url, $sort, $show]);
+            $map[$sid] = (int) $pdo->lastInsertId();
+            if ('' !== $url) {
+                $byUrl[$url] = $map[$sid];
+            }
+            $byName[$pid . '|' . $name . '|' . $type] = $map[$sid];
+            ++$added;
         }
-        if (0 !== $pid && !isset($map[$pid])) {
-            continue;
+        if (count($next) === count($pending)) {
+            break;
         }
-        $ins->execute([0 === $pid ? 0 : $map[$pid], $type, $name, $icon, $url, $sort, $show]);
-        $map[$sid]       = (int) $pdo->lastInsertId();
-        $existing[$url]  = $map[$sid];
-        ++$added;
+        $pending = $next;
     }
     $log[] = '菜单同步：新增 ' . $added . ' 条，其余已存在';
 }
