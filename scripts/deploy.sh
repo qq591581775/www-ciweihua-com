@@ -127,40 +127,6 @@ if [ -f "$MIGRATE_SCRIPT" ]; then
   fi
 fi
 
-# ---------- 伪静态：多应用前缀自动补齐 ----------
-# 站点新增独立应用（如 wxapi）后，接口前缀没进 rewrite 规则会被 SPA 回退吃掉，
-# 表现为 POST 返回 405。这里按 vhost 的 root 精确定位本站 rewrite 文件再改，找不到就不动。
-ensure_app_prefix() {
-  local app="$1"
-  local vhost_dir="/www/server/panel/vhost/nginx"
-  local rewrite_dir="/www/server/panel/vhost/rewrite"
-  [ -d "$vhost_dir" ] || return 0
-  [ -d "$rewrite_dir" ] || return 0
-
-  local hit="" v
-  for v in "$vhost_dir"/*.conf; do
-    [ -f "$v" ] || continue
-    if grep -q "root $WEB_ROOT;" "$v" 2>/dev/null; then
-      hit="$(basename "$v" .conf)"
-      break
-    fi
-  done
-  [ -n "$hit" ] || return 0
-
-  local rw="$rewrite_dir/$hit.conf"
-  [ -f "$rw" ] || return 0
-  grep -q "$app" "$rw" && return 0
-  grep -q "location ~ \^/(adminapi|api)/" "$rw" || return 0
-
-  sed -i "s#location ~ \^/(adminapi|api)/#location ~ ^/(adminapi|api|$app)/#" "$rw"
-  if nginx -t >/dev/null 2>&1; then
-    nginx -s reload >/dev/null 2>&1 && log "伪静态已补 /$app 前缀"
-  else
-    log "WARN: 伪静态改动后 nginx 检测失败，请手动检查 $rw"
-  fi
-}
-
-[ -d "$REPO_ROOT/server/app/wxapi" ] && ensure_app_prefix wxapi
 # 部分站点上线时还没接过后端（如静态站后来加 server），伪静态里没有接口规则，
 # /adminapi 会被前端兜底吃掉返回 404 HTML。这里按 vhost 的 root 精确定位后补一条。
 ensure_api_prefix() {

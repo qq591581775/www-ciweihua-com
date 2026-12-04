@@ -226,90 +226,118 @@ function seedTuples(string $schemaFile, string $table, string $pattern): array
     return array_map(static fn (array $row): array => array_slice($row, 1), $m);
 }
 
-// 清理历史遗留的空菜单：早期脚本按单字符解析种子，插过一批 name/type/url 全空的行
-$badMenu = $pdo->exec("DELETE FROM `admin_menu` WHERE `name` = '' AND `icon` = '' AND `url` = ''");
-if ($badMenu) {
-    $log[] = '清理空菜单 ' . $badMenu . ' 条';
-}
-
-// 菜单：id,pid,type,name,icon,url,sort,is_show
-// 目录型菜单（如"设置""应用"）url 为空，不能拿 url 当唯一键，否则所有空 url 菜单会撞成同一条，
-// 子菜单的父 id 就查不到、整批被跳过。这里 url 非空按 url 认，url 为空按 pid+name+type 认。
+// ---------- 7. 菜单按 schema 对齐 ----------
+// 各站菜单要完全一致，所以按 schema 里的 id 直接 upsert：id 相同、字段相同，
+// schema 里没有的多余菜单整条删掉（权限映射一并清理）。角色授权不在这里考虑，
+// 默认管理员是 id=1 的超管，不走菜单授权。
 $menuTuples = seedTuples($schemaFile, 'admin_menu', "\((\d+),(\d+),'([^']*)','([^']*)','([^']*)','([^']*)',(\d+),(\d+),[^\n]*\);");
 if ($menuTuples) {
-    $rows = [];
+    $existIds = array_map('intval', $pdo->query('SELECT `id` FROM `admin_menu`')->fetchAll(PDO::FETCH_COLUMN));
+    $existSet = array_flip($existIds);
+
+    $upd = $pdo->prepare('UPDATE `admin_menu` SET `pid`=?,`type`=?,`name`=?,`icon`=?,`url`=?,`sort`=?,`is_show`=?,`update_time`=NOW() WHERE `id`=?');
+    $ins = $pdo->prepare('INSERT INTO `admin_menu` (`id`,`pid`,`type`,`name`,`icon`,`url`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,?,NOW(),NOW())');
+
+    $keepIds = [];
+    $added   = 0;
+    $updated = 0;
     foreach ($menuTuples as $t) {
-        $rows[] = [(int) $t[0], (int) $t[1], $t[2], $t[3], $t[4], $t[5], (int) $t[6], (int) $t[7]];
-    }
-    usort($rows, static fn ($a, $b) => $a[0] <=> $b[0]);
-
-    $byUrl  = [];
-    $byName = [];
-    foreach ($pdo->query('SELECT `id`,`pid`,`type`,`name`,`url` FROM `admin_menu`') as $row) {
-        $url = trim((string) $row['url']);
-        if ('' !== $url) {
-            $byUrl[$url] = (int) $row['id'];
-        }
-        $byName[(int) $row['pid'] . '|' . $row['name'] . '|' . $row['type']] = (int) $row['id'];
-    }
-
-    $map   = [];
-    $ins   = $pdo->prepare('INSERT INTO `admin_menu` (`pid`,`type`,`name`,`icon`,`url`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,NOW(),NOW())');
-    $added = 0;
-    // 多轮推进：父菜单可能由 seed 里更靠后的行创建，一轮插不完就再扫一轮，直到没有进展
-    $pending = $rows;
-    for ($round = 0; $round < 8 && $pending; ++$round) {
-        $next = [];
-        foreach ($pending as $item) {
-            [$sid, $pid, $type, $name, $icon, $url, $sort, $show] = $item;
-            $url     = (string) $url;
-            $existId = '' !== $url
-                ? (int) ($byUrl[$url] ?? 0)
-                : (int) ($byName[$pid . '|' . $name . '|' . $type] ?? 0);
-            if ($existId > 0) {
-                $map[$sid] = $existId;
-                continue;
-            }
-            if (0 !== $pid && !isset($map[$pid])) {
-                $next[] = $item;
-                continue;
-            }
-            $ins->execute([0 === $pid ? 0 : $map[$pid], $type, $name, $icon, $url, $sort, $show]);
-            $map[$sid] = (int) $pdo->lastInsertId();
-            if ('' !== $url) {
-                $byUrl[$url] = $map[$sid];
-            }
-            $byName[$pid . '|' . $name . '|' . $type] = $map[$sid];
+        $id   = (int) $t[0];
+        $pid  = (int) $t[1];
+        $type = $t[2];
+        $name = $t[3];
+        $icon = $t[4];
+        $url  = $t[5];
+        $sort = (int) $t[6];
+        $show = (int) $t[7];
+        $keepIds[] = $id;
+        if (isset($existSet[$id])) {
+            $upd->execute([$pid, $type, $name, $icon, $url, $sort, $show, $id]);
+            ++$updated;
+        } else {
+            $ins->execute([$id, $pid, $type, $name, $icon, $url, $sort, $show]);
             ++$added;
         }
-        if (count($next) === count($pending)) {
-            break;
-        }
-        $pending = $next;
     }
-    $log[] = '菜单同步：新增 ' . $added . ' 条，其余已存在';
+
+    $extra = array_values(array_diff($existIds, $keepIds));
+    if ($extra) {
+        $in = implode(',', array_map('intval', $extra));
+        $pdo->exec('DELETE FROM `admin_menu_map` WHERE `menu_id` IN (' . $in . ')');
+        $pdo->exec('DELETE FROM `admin_menu` WHERE `id` IN (' . $in . ')');
+    }
+
+    $log[] = '菜单对齐：新增 ' . $added . ' 条，更新 ' . $updated . ' 条，删除多余 ' . count($extra) . ' 条';
 }
 
-// 配置项：group,name,value,type,title。按 group+name 判重，value 只作为首次默认值
+// ---------- 7.1 系统配置对齐 ----------
+// 配置项同样按 schema 重建：id 从 1 连续编号、顺序一致，schema 之外的旧配置直接清掉；
+// 已经存在的项保留本站自己的 value（各站的值本来就不该相同）。
 $cfgTuples = seedTuples($schemaFile, 'sys_config', "\(\d+,'([a-zA-Z]+)','([a-z_]+)','((?:[^'\\\\]|\\\\.|'')*)','([a-z]+)','([^']*)',[^\n]*\);");
 if ($cfgTuples) {
-    $has  = $pdo->prepare('SELECT COUNT(*) FROM `sys_config` WHERE `group` = ? AND `name` = ?');
-    $ins  = $pdo->prepare('INSERT INTO `sys_config` (`group`,`name`,`value`,`type`,`title`,`create_time`,`update_time`) VALUES (?,?,?,?,?,NOW(),NOW())');
-    $added = 0;
-    foreach ($cfgTuples as $t) {
-        $has->execute([$t[0], $t[1]]);
-        if ((int) $has->fetchColumn() > 0) {
-            continue;
-        }
-        // schema.sql 里的转义还原成真实值：'' → '，\" → "，\' → '
-        $value = str_replace(["''", '\\"', "\\'"], ["'", '"', "'"], $t[2]);
-        $ins->execute([$t[0], $t[1], $value, $t[3], $t[4]]);
-        ++$added;
+    $oldValues = [];
+    foreach ($pdo->query('SELECT `group`,`name`,`value` FROM `sys_config`') as $row) {
+        $oldValues[$row['group'] . '|' . $row['name']] = $row['value'];
     }
-    $log[] = '配置项同步：新增 ' . $added . ' 项，已有项的值保持不变';
+
+    $pdo->exec('DELETE FROM `sys_config`');
+    $ins   = $pdo->prepare('INSERT INTO `sys_config` (`id`,`group`,`name`,`value`,`type`,`title`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,NOW(),NOW())');
+    $seq   = 0;
+    $kept  = 0;
+    foreach ($cfgTuples as $t) {
+        ++$seq;
+        $key   = $t[0] . '|' . $t[1];
+        $value = array_key_exists($key, $oldValues)
+            ? $oldValues[$key]
+            : str_replace(["''", '\\"', "\\'"], ["'", '"', "'"], $t[2]);
+        if (array_key_exists($key, $oldValues)) {
+            ++$kept;
+        }
+        $ins->execute([$seq, $t[0], $t[1], $value, $t[3], $t[4]]);
+    }
+    $log[] = '配置对齐：共 ' . $seq . ' 项，沿用本站已有值 ' . $kept . ' 项';
 }
 
-// ---------- 8. 默认管理员补齐菜单授权 ----------
+// ---------- 8. 默认管理员固定为 id=1 ----------
+// 超管判定就是 admin_id === 1，且各站菜单 id 要对齐，所以默认管理员必须是 1。
+$adminRow = $pdo->query("SELECT `id` FROM `admin` WHERE `username` = 'admin' LIMIT 1")->fetch();
+if ($adminRow) {
+    $curAdminId = (int) $adminRow['id'];
+    if (1 !== $curAdminId) {
+        // id=1 被别的账号占着就先挪到末尾，避免直接覆盖别人
+        $occupied = (int) $pdo->query('SELECT COUNT(*) FROM `admin` WHERE `id` = 1')->fetchColumn();
+        if ($occupied > 0) {
+            $maxId = (int) $pdo->query('SELECT COALESCE(MAX(`id`), 0) FROM `admin`')->fetchColumn();
+            $moveTo = $maxId + 1;
+            $pdo->exec('UPDATE `admin` SET `id` = ' . $moveTo . ' WHERE `id` = 1');
+            $pdo->exec('UPDATE `admin_token` SET `admin_id` = ' . $moveTo . ' WHERE `admin_id` = 1');
+            foreach (['admin_role_map', 'admin_log'] as $tbl) {
+                $pdo->exec('UPDATE `' . $tbl . '` SET `admin_id` = ' . $moveTo . ' WHERE `admin_id` = 1');
+            }
+        }
+
+        // 迁到 1 之前先清掉 1 的登录态与角色绑定，避免主键冲突
+        $pdo->exec('DELETE FROM `admin_token` WHERE `admin_id` IN (1, ' . $curAdminId . ')');
+        $pdo->exec('DELETE FROM `admin_role_map` WHERE `admin_id` = 1');
+        $pdo->exec('UPDATE `admin` SET `id` = 1 WHERE `id` = ' . $curAdminId);
+        $pdo->exec('UPDATE `admin_role_map` SET `admin_id` = 1 WHERE `admin_id` = ' . $curAdminId);
+        $pdo->exec('UPDATE `admin_log` SET `admin_id` = 1 WHERE `admin_id` = ' . $curAdminId);
+        $log[] = '默认管理员 admin 已从 id=' . $curAdminId . ' 调整为 id=1（超级管理员）';
+        $curAdminId = 1;
+    }
+
+    // 没有任何角色时挂到第一个可用角色，保证菜单能正常下发
+    $hasRole = (int) $pdo->query('SELECT COUNT(*) FROM `admin_role_map` WHERE `admin_id` = 1')->fetchColumn();
+    if (0 === $hasRole) {
+        $firstRole = (int) $pdo->query('SELECT `id` FROM `admin_role` ORDER BY `id` ASC LIMIT 1')->fetchColumn();
+        if ($firstRole > 0) {
+            $pdo->exec('INSERT IGNORE INTO `admin_role_map` (`admin_id`, `role_id`) VALUES (1, ' . $firstRole . ')');
+            $log[] = '默认管理员已绑定角色 id=' . $firstRole;
+        }
+    }
+}
+
+// ---------- 9. 默认管理员补齐菜单授权 ----------
 $defaultAdminId = (int) $pdo->query("SELECT `id` FROM `admin` WHERE `username` = 'admin' LIMIT 1")->fetchColumn();
 if ($defaultAdminId > 0) {
     $stmt = $pdo->prepare("INSERT IGNORE INTO `admin_menu_map` (`role_id`, `menu_id`)
