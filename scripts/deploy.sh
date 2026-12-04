@@ -118,6 +118,10 @@ if [ -f "$MIGRATE_SCRIPT" ]; then
   if [ -n "$PHP_BIN" ]; then
     log "数据库迁移"
     "$PHP_BIN" "$MIGRATE_SCRIPT" || log "WARN: 数据库迁移失败，请检查 server/.env 与库权限"
+    CLEAR_CACHE_SCRIPT="$REPO_ROOT/server/scripts/clear-auth-cache.php"
+    if [ -f "$CLEAR_CACHE_SCRIPT" ]; then
+      ( cd "$REPO_ROOT/server" && "$PHP_BIN" "$CLEAR_CACHE_SCRIPT" ) || log "WARN: 权限缓存清理失败，后台菜单可能延迟生效"
+    fi
   else
     log "WARN: 未找到 php，跳过数据库迁移"
   fi

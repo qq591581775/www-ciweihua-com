@@ -160,6 +160,43 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS `sys_notice_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='系统通知记录'");
 $log[] = 'sys_city / sys_notice / sys_notice_log 已就绪';
 
+// ---------- 5.1 公众号表（仅 wx 站，schema 里没有就跳过） ----------
+$schemaPath    = dirname(__DIR__) . '/database/schema.sql';
+$schemaSqlText = is_file($schemaPath) ? (string) file_get_contents($schemaPath) : '';
+if (str_contains($schemaSqlText, 'CREATE TABLE `wx_account`')) {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `wx_account` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `name` varchar(80) NOT NULL DEFAULT '' COMMENT '公众号名称',
+  `app_id` varchar(64) NOT NULL DEFAULT '' COMMENT 'AppID',
+  `app_secret` varchar(255) NOT NULL DEFAULT '' COMMENT 'AppSecret',
+  `token` varchar(64) NOT NULL DEFAULT '' COMMENT '服务器配置Token',
+  `aes_key` varchar(64) NOT NULL DEFAULT '' COMMENT 'EncodingAESKey',
+  `original_id` varchar(64) NOT NULL DEFAULT '' COMMENT '原始ID',
+  `qr_code` varchar(255) NOT NULL DEFAULT '' COMMENT '二维码',
+  `type` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '类型：1-服务号 2-订阅号',
+  `expire_time` date DEFAULT NULL COMMENT '认证到期日',
+  `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态',
+  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
+  `remark` varchar(255) NOT NULL DEFAULT '' COMMENT '备注',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_app_id` (`app_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公众号配置'");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `wx_token` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `account_id` int unsigned NOT NULL DEFAULT '0' COMMENT '公众号配置ID',
+  `access_token` varchar(512) NOT NULL DEFAULT '' COMMENT 'access_token',
+  `expire_time` datetime DEFAULT NULL COMMENT '过期时间',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_account` (`account_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公众号令牌缓存'");
+
+    $log[] = 'wx_account / wx_token 已就绪';
+}
+
 // ---------- 6. 菜单地址改名 ----------
 $pdo->exec("UPDATE `admin_menu` SET `url` = REPLACE(`url`, 'maint.cronTask', 'maint.cron') WHERE `url` LIKE '%maint.cronTask%'");
 $pdo->exec("UPDATE `admin_menu` SET `url` = REPLACE(`url`, 'maint.queueTask', 'maint.queue') WHERE `url` LIKE '%maint.queueTask%'");
@@ -236,6 +273,18 @@ if ($cfgTuples) {
         ++$added;
     }
     $log[] = '配置项同步：新增 ' . $added . ' 项，已有项的值保持不变';
+}
+
+// ---------- 8. 默认管理员补齐菜单授权 ----------
+$defaultAdminId = (int) $pdo->query("SELECT `id` FROM `admin` WHERE `username` = 'admin' LIMIT 1")->fetchColumn();
+if ($defaultAdminId > 0) {
+    $stmt = $pdo->prepare("INSERT IGNORE INTO `admin_menu_map` (`role_id`, `menu_id`)
+        SELECT DISTINCT `rm`.`role_id`, `m`.`id`
+        FROM `admin_role_map` `rm`
+        CROSS JOIN `admin_menu` `m`
+        WHERE `rm`.`admin_id` = ?");
+    $stmt->execute([$defaultAdminId]);
+    $log[] = '默认管理员 admin 菜单授权已补齐（新增 ' . $stmt->rowCount() . ' 条）';
 }
 
 echo $db . " 迁移完成\n  " . implode("\n  ", $log) . "\n";
