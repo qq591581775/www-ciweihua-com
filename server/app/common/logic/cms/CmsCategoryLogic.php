@@ -28,7 +28,7 @@ class CmsCategoryLogic extends BaseLogic
 
     // 列表不带单页正文：content 是 mediumtext，一棵栏目树全量塞进响应，光是传就比查还慢
     protected const LISTS_FIELDS = [
-        'id', 'pid', 'name', 'type', 'image', 'description', 'link_url', 'slug',
+        'id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug',
         'seo_title', 'seo_keywords', 'seo_description',
         'sort', 'status', 'remark', 'create_time', 'update_time',
     ];
@@ -394,6 +394,7 @@ class CmsCategoryLogic extends BaseLogic
         $data = [
             'pid'             => (int) ($params['pid'] ?? 0),
             'name'            => trim((string) $params['name']),
+            'icon'            => trim((string) ($params['icon'] ?? '')),
             'type'            => $type,
             'image'           => SysFileLogic::setFileUrl(trim((string) ($params['image'] ?? ''))),
             'description'     => trim((string) ($params['description'] ?? '')),

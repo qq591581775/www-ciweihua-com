@@ -28,6 +28,22 @@ class CmsCategoryLogicTest extends TestCase
         $this->assertSame(CmsCategoryTypeEnum::NORMAL->value, (string) $cat->type);
     }
 
+    public function testAddCategoryKeepsIcon(): void
+    {
+        $id = CmsCategoryLogic::add([
+            'name'   => '带图标栏目',
+            'icon'   => '🤖',
+            'type'   => CmsCategoryTypeEnum::NORMAL->value,
+            'status' => 1,
+        ])['id'];
+
+        $this->assertSame('🤖', (string) CmsCategory::find($id)->icon);
+
+        // 编辑时清空图标，库里不能残留旧值
+        CmsCategoryLogic::edit(['id' => $id, 'name' => '带图标栏目', 'icon' => '', 'type' => CmsCategoryTypeEnum::NORMAL->value, 'status' => 1]);
+        $this->assertSame('', (string) CmsCategory::find($id)->icon);
+    }
+
     public function testAddSinglePageCategory(): void
     {
         $id = CmsCategoryLogic::add([

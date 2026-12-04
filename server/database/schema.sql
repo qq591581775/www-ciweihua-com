@@ -164,6 +164,7 @@ CREATE TABLE `cms_category` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
   `pid` int unsigned NOT NULL DEFAULT '0' COMMENT '上级栏目ID:0=顶级',
   `name` varchar(90) NOT NULL DEFAULT '' COMMENT '分类名称',
+  `icon` varchar(32) NOT NULL DEFAULT '' COMMENT '分类图标(emoji 或图标名)',
   `type` varchar(32) NOT NULL DEFAULT 'normal' COMMENT '栏目类型: normal=普通栏目 single=单页 external=外部链接 product=产品 service=服务 activity=活动 case=案例 agreement=协议',
   `image` varchar(128) NOT NULL DEFAULT '' COMMENT '栏目图片',
   `desc` varchar(255) NOT NULL DEFAULT '' COMMENT '栏目描述',

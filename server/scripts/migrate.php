@@ -382,4 +382,12 @@ if (tbl($pdo, $db, 'admin')) {
     }
 }
 
+// ---------- 12. cms_category 增加 icon 列 ----------
+// 栏目图标（emoji 或图标名），需按栏目展示图形标识的站点使用；留空不影响渲染。
+if (tbl($pdo, $db, 'cms_category') && !col($pdo, $db, 'cms_category', 'icon')) {
+    $pdo->exec("ALTER TABLE `cms_category` ADD COLUMN `icon` varchar(32) NOT NULL DEFAULT '' COMMENT '分类图标(emoji 或图标名)' AFTER `name`");
+    $log[] = 'cms_category.icon 已新增（分类图标）';
+}
+
 echo $db . " 迁移完成\n  " . implode("\n  ", $log) . "\n";
+

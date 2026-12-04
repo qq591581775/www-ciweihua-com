@@ -17,6 +17,7 @@ use app\common\enum\cms\CmsStatusEnum;
  * @property int         $id            主键
  * @property int         $pid           上级栏目ID:0=顶级
  * @property string      $name          栏目名称
+ * @property string      $icon          栏目图标(emoji 或图标名)
  * @property string      $type          栏目类型: normal/single/external/product/service/activity/case/agreement
  * @property string      $image         栏目图片
  * @property string      $description   栏目描述

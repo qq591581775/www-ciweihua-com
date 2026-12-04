@@ -32,6 +32,7 @@ class CmsCategoryValidate extends \app\BaseValidate
         'id'            => 'require|checkCategory',
         'pid'           => 'integer|egt:0|checkParent',
         'name'          => 'require|length:1,90',
+        'icon'          => 'max:32',
         'update_value'  => 'require',
         // type / status 的取值要在运行时拼自枚举（属性默认值只能是常量表达式），见 __construct
         'link_url'      => 'max:255',
@@ -127,7 +128,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function sceneAdd(): self
     {
-        return $this->only(['pid', 'name', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'remark'])
+        return $this->only(['pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'remark'])
             ->append('link_url', $this->linkUrlRule())
             ->append('slug', $this->slugRule())
         ;
@@ -140,7 +141,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function sceneEdit(): self
     {
-        return $this->only(['id', 'pid', 'name', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'remark'])
+        return $this->only(['id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'remark'])
             ->append('link_url', $this->linkUrlRule())
             ->append('slug', $this->slugRule())
         ;

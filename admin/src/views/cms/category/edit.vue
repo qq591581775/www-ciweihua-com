@@ -35,6 +35,16 @@
                         show-word-limit
                     />
                 </el-form-item>
+                <el-form-item label="栏目图标" prop="icon">
+                    <el-input
+                        class="ls-input"
+                        v-model="formData.icon"
+                        placeholder="如 🤖 ⚖️ 📰，可留空"
+                        clearable
+                        maxlength="32"
+                    />
+                    <div class="form-tips">emoji 或图标名；前台导航按此展示栏目图标，留空即不显示</div>
+                </el-form-item>
                 <el-form-item label="栏目类型" prop="type">
                     <!-- 取值与文案来自后端 CmsCategoryTypeEnum（cms.category/options）；类型决定下面露哪几栏 -->
                     <el-radio-group v-model="formData.type">
@@ -181,6 +191,7 @@ const formData = reactive<Record<string, any>>({
     id: '',
     pid: 0,
     name: '',
+    icon: '',
     type: CmsCategoryTypeEnum.NORMAL,
     image: '',
     description: '',
