@@ -3,7 +3,7 @@
 
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
-# 部署配置：域名、分支、钉钉机器人都在 .deploy.env（不入库），缺失时用脚本内默认值
+# 部署配置：域名、分支、钉钉机器人都放 .deploy.env（不入库），缺失时用脚本内默认值
 if [ -f .deploy.env ]; then
   set -a
   . ./.deploy.env
@@ -12,8 +12,10 @@ fi
 
 # 站点地址：健康检查与钉钉通知共用，可被外部环境变量覆盖
 export SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
+STATUS_FILE="${STATUS_FILE:-$(pwd)/${STATUS_REL:-www/.deploy-status}}"
+export STATUS_FILE
 
-# 部署：拉取 main、校验 www 产物、写入 www/.deploy-status
+# 部署：拉取分支、校验站点入口、写入部署状态
 DEPLOY_LOG="$(pwd)/.deploy.log"
 : >"$DEPLOY_LOG"
 bash scripts/deploy.sh 2>&1 | tee -a "$DEPLOY_LOG"
@@ -25,14 +27,14 @@ if [ "${DEPLOY_RC:-0}" -eq 0 ]; then
   COMPOSER_RC=${PIPESTATUS[0]}
   if [ "${COMPOSER_RC:-0}" -ne 0 ]; then
     DEPLOY_RC=$COMPOSER_RC
-    echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
+    echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >"$STATUS_FILE"
   fi
 fi
 
 # 验证：部署成功时检查线上首页、关键页面与静态资源
 if [ "${DEPLOY_RC:-0}" -eq 0 ]; then
-  bash scripts/health-check.sh 2>&1 | tee -a "$DEPLOY_LOG"  ||
-    echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >www/.deploy-status
+  bash scripts/health-check.sh 2>&1 | tee -a "$DEPLOY_LOG" ||
+    echo "0 $(git rev-parse --short HEAD 2>/dev/null || echo unknown) $(date '+%Y-%m-%d %H:%M:%S')" >"$STATUS_FILE"
 fi
 
 # 通知：把本次部署结果推送到钉钉群
@@ -44,4 +46,4 @@ fi
 bash scripts/notify.sh
 
 # 退出码跟随状态文件，便于面板记为成功或失败
-grep -qE '^(1|ok)([[:space:]]|$)' www/.deploy-status 2>/dev/null || exit 1
+grep -qE '^(1|ok)([[:space:]]|$)' "$STATUS_FILE" 2>/dev/null || exit 1

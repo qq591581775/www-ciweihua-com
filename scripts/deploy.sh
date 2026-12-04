@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 部署：拉取 main、校验 www 产物、写入 www/.deploy-status。
-# 只负责部署；健康检查与钉钉通知由 webhook.sh 分别调用 health-check.sh / notify.sh。
+# 部署：拉取分支、可选构建、写入部署状态。
+# 只负责部署；依赖安装、健康检查、钉钉通知由 webhook.sh 依次调用。
 set -u
 
-# 读取部署配置：.deploy.env 不入库，分支、站点地址、钉钉机器人都在这里
+# 读取部署配置：.deploy.env 不入库，分支、站点地址、钉钉机器人都放这里
 _ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -f "$_ENV_ROOT/.deploy.env" ]; then
   set -a
@@ -14,10 +14,11 @@ fi
 SCRIPTS_DIR="${SCRIPTS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 REPO_ROOT="${REPO_DIR:-$(cd "$SCRIPTS_DIR/.." && pwd)}"
 WEB_ROOT="${WEB_DIR:-$REPO_ROOT/www}"
-SITE_URL="${SITE_URL:-https://$(basename "$REPO_ROOT")/}"
+SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 DEPLOY_SHA="${DEPLOY_SHA:-}"
-STATUS_FILE="${STATUS_FILE:-$WEB_ROOT/.deploy-status}"
+DEPLOY_BUILD="${DEPLOY_BUILD:-0}"
+STATUS_FILE="${STATUS_FILE:-$REPO_ROOT/${STATUS_REL:-www/.deploy-status}}"
 
 START_TS=$(date +%s)
 SITE_URL="${SITE_URL%/}/"
@@ -41,7 +42,7 @@ die() {
   fail "$reason"
 }
 
-# ---------- 检查仓库和产物 ----------
+# ---------- 检查仓库和入口 ----------
 [ -d "$REPO_ROOT/.git" ] || die "不是 Git 仓库：$REPO_ROOT"
 cd "$REPO_ROOT" || die "无法进入仓库：$REPO_ROOT"
 
@@ -49,8 +50,9 @@ log "仓库：$REPO_ROOT"
 log "站点根：$WEB_ROOT"
 log "站点地址：$SITE_URL"
 
-if [ ! -f "$WEB_ROOT/index.html" ]; then
-  die "缺少静态产物 $WEB_ROOT/index.html，请在 home 下构建并提交 www/" \
+# 静态站入口是 index.html，PHP 动态站入口是 index.php
+if [ ! -f "$WEB_ROOT/index.html" ] && [ ! -f "$WEB_ROOT/index.php" ]; then
+  die "缺少站点入口（www/index.html 或 www/index.php），请先在本地构建并提交 www/" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 fi
 
@@ -69,9 +71,6 @@ run_git() {
     "$@"
   fi
 }
-
-# 旧版曾把状态文件写在站点根目录，部署前清掉这两个位置的遗留文件。
-rm -f "$WEB_ROOT/.deploy-status" "$REPO_ROOT/.deploy-status" 2>/dev/null || true
 
 if [ -n "$DEPLOY_SHA" ]; then
   log "部署指定提交：$DEPLOY_SHA"
@@ -103,11 +102,16 @@ fi
 
 HASH="$(git rev-parse --short HEAD)"
 SUBJECT="$(git log -1 --format='%s')"
-AUTHOR="$(git log -1 --format='%an')"
-COMMIT_DATE="$(git log -1 --format='%cd' --date=format:'%Y-%m-%d %H:%M')"
 log "已拉取 ${DEPLOY_BRANCH} @ ${HASH}：${SUBJECT}"
 
 mkdir -p "$WEB_ROOT/.well-known" 2>/dev/null || true
+
+# ---------- 可选：服务器构建 ----------
+# 默认用仓库里的 www 产物；DEPLOY_BUILD=1 时在服务器重新构建（需要 Node）
+if [ "$DEPLOY_BUILD" = "1" ]; then
+  log "服务器构建前端"
+  bash "$SCRIPTS_DIR/build-site.sh" || die "前端构建失败" "$HASH"
+fi
 
 # ---------- 健康检查 ----------
 # 已从部署流程剥离：webhook.sh 在部署成功后调用 scripts/health-check.sh

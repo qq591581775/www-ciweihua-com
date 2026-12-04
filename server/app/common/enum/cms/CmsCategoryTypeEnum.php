@@ -31,8 +31,7 @@ enum CmsCategoryTypeEnum: string
     /**
      * 归一为枚举
      *
-     * 只接受英文取值，不再兼容旧数字 1..8；数据库中的历史数字已由
-     * database/cms_type_slug_upgrade.sql 转换成对应英文短词。
+     * 只接受英文取值，不再兼容旧数字 1..8。
      *
      * @param mixed $value
      * @return self|null

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 本地 pre-push 与 GitHub Actions 共用的校验入口
-#   bash scripts/ci.sh          # 快速：三个终端的单元测试 + 产物存在性（推送前跑这个）
-#   bash scripts/ci.sh --full   # 完整：构建站点并校验 www 与源码一致（CI 上跑这个）
+#   bash scripts/ci.sh          # 快速：三个终端的单元测试（推送前跑这个）
+#   bash scripts/ci.sh --full   # 完整：额外构建站点并校验 www 与源码一致（CI 上跑这个）
 # 应急跳过本地校验：git push --no-verify
 set -uo pipefail
 
@@ -73,29 +73,13 @@ if [ "$FAILED" -ne 0 ]; then
   exit 1
 fi
 
-# ---------- 构建产物校验 ----------
+# ---------- 构建与产物一致性 ----------
 if [ "$MODE" = "--full" ]; then
-  BUILD_DIR=""
-  for dir in home home/pc; do
-    if has_script "$dir" build || has_script "$dir" generate; then
-      BUILD_DIR="$dir"
-      break
-    fi
-  done
+  log "构建站点（home + admin）"
+  bash "$ROOT/scripts/build-site.sh" || fail "构建站点"
 
-  if [ -n "$BUILD_DIR" ]; then
-    log "构建 $BUILD_DIR"
-    if has_script "$BUILD_DIR" build:site; then
-      ( cd "$ROOT/$BUILD_DIR" && PRERENDER_HANZI=1 npm run build:site )
-    elif has_script "$BUILD_DIR" build; then
-      ( cd "$ROOT/$BUILD_DIR" && npm run build )
-    else
-      ( cd "$ROOT/$BUILD_DIR" && npm run generate )
-    fi || fail "构建 $BUILD_DIR"
-  fi
-
-  cd "$ROOT" || exit 1
-  if [ -d www ]; then
+  if [ "$FAILED" -eq 0 ] && [ -d "$ROOT/.git" ]; then
+    cd "$ROOT" || exit 1
     CHANGES="$(git status --porcelain -- www)"
     if [ -n "$CHANGES" ]; then
       echo "错误：www 与当前源码的构建结果不一致，请提交构建产物。"
@@ -106,7 +90,7 @@ if [ "$MODE" = "--full" ]; then
   fi
 else
   if [ -f "$ROOT/www/index.html" ]; then
-    echo "==> www 产物存在"
+    echo "==> 前台产物存在"
   elif [ -f "$ROOT/www/index.php" ]; then
     echo "==> 服务端入口存在"
   else

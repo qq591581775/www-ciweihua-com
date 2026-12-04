@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 站点健康检查：校验首页、关键页面与首个静态资源是否 200。
-# 用法：SITE_URL=https://www.movesay.com/ WEB_ROOT=/path/www bash scripts/health-check.sh
+# 站点健康检查：首页、静态资源、后台入口、sitemap 逐一确认 200。
+# 部署未成功时跳过，避免旧版本仍能正常响应被误判成部署通过。
 set -u
 
-# 读取部署配置：.deploy.env 不入库，分支、站点地址、钉钉机器人都在这里
+# 读取部署配置：.deploy.env 不入库，站点地址与状态文件位置都在这里
 _ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -f "$_ENV_ROOT/.deploy.env" ]; then
   set -a
@@ -11,13 +11,12 @@ if [ -f "$_ENV_ROOT/.deploy.env" ]; then
   set +a
 fi
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$_ENV_ROOT"
 WEB_ROOT="${WEB_ROOT:-$ROOT/www}"
-SITE_URL="${SITE_URL:?缺少 SITE_URL}"
+SITE_URL="${SITE_URL:-https://www.ciweihua.com/}"
 BASE="${SITE_URL%/}"
 
-# 部署未成功时跳过：避免旧版本仍能正常响应，被误判成部署通过
-STATUS_FILE="${STATUS_FILE:-$WEB_ROOT/.deploy-status}"
+STATUS_FILE="${STATUS_FILE:-$ROOT/${STATUS_REL:-www/.deploy-status}}"
 if [ -f "$STATUS_FILE" ]; then
   STATE="$(awk 'NR==1{print $1}' "$STATUS_FILE" 2>/dev/null || true)"
   case "$STATE" in
@@ -26,20 +25,23 @@ if [ -f "$STATUS_FILE" ]; then
   esac
 fi
 
-
-[ -f "$WEB_ROOT/index.html" ] || {
-  echo "缺少静态产物 $WEB_ROOT/index.html"
+[ -f "$WEB_ROOT/index.html" ] || [ -f "$WEB_ROOT/index.php" ] || {
+  echo "缺少站点入口 $WEB_ROOT/index.html 或 index.php"
   exit 1
 }
-
-health_paths=(/ /about/ /contact/ /sitemap.xml /robots.txt)
-ASSET_PATH="$(grep -oE '(src|href)="[^"]+\.(js|css)"' "$WEB_ROOT/index.html" 2>/dev/null | head -1 | sed -E 's/^(src|href)="//; s/"$//')"
-[ -n "$ASSET_PATH" ] && health_paths+=("$ASSET_PATH")
 
 if ! command -v curl >/dev/null 2>&1; then
   echo '未安装 curl，跳过健康检查'
   exit 0
 fi
+
+health_paths=(/)
+[ -f "$WEB_ROOT/robots.txt" ] && health_paths+=(/robots.txt)
+[ -f "$WEB_ROOT/sitemap.xml" ] && health_paths+=(/sitemap.xml)
+[ -f "$WEB_ROOT/admin/index.html" ] && health_paths+=(/admin/)
+
+ASSET_PATH="$(grep -oE '(src|href)="[^"]+\.(js|css)"' "$WEB_ROOT/index.html" 2>/dev/null | head -1 | sed -E 's/^(src|href)="//; s/"$//')"
+[ -n "$ASSET_PATH" ] && health_paths+=("$ASSET_PATH")
 
 health_fail=''
 for path in "${health_paths[@]}"; do
