@@ -30,7 +30,7 @@ class AdminController extends BaseController
      */
     public function index()
     {
-        $params = (new AdminValidate())->goCheck('lists');
+        $params = (new AdminValidate())->goCheck('index');
         $result = (new AdminLogic())->lists($params);
 
         return $this->success($result);

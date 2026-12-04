@@ -67,9 +67,12 @@ class AdminValidate extends BaseValidate
     /**
      * 列表场景
      *
+     * 方法名与控制器 admin.admin/index 保持一致：权限地址、接口方法、验证场景三者同名，
+     * 排查时不用在 lists / index 之间来回换算。
+     *
      * @return self
      */
-    public function sceneLists(): self
+    public function sceneIndex(): self
     {
         return $this->only([
             'id', 'username', 'mobile', 'email', 'keyword', 'role_id', 'status',
