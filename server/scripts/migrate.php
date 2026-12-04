@@ -160,34 +160,82 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS `sys_notice_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='系统通知记录'");
 $log[] = 'sys_city / sys_notice / sys_notice_log 已就绪';
 
-// ---------- 6. 菜单地址改名 + 新菜单 ----------
+// ---------- 6. 菜单地址改名 ----------
 $pdo->exec("UPDATE `admin_menu` SET `url` = REPLACE(`url`, 'maint.cronTask', 'maint.cron') WHERE `url` LIKE '%maint.cronTask%'");
 $pdo->exec("UPDATE `admin_menu` SET `url` = REPLACE(`url`, 'maint.queueTask', 'maint.queue') WHERE `url` LIKE '%maint.queueTask%'");
 $pdo->exec("UPDATE `admin_menu` SET `url` = 'maint.queueStat/push' WHERE `url` = 'maint.queue/push'");
 
-$menus = [
-    [152, 104, 'C', '行政区管理', '', 'sys.city/lists', 0, 1],
-    [153, 152, 'A', '新增', '', 'sys.city/add', 0, 0],
-    [154, 152, 'A', '编辑', '', 'sys.city/edit', 0, 0],
-    [155, 152, 'A', '删除', '', 'sys.city/delete', 0, 0],
-    [156, 104, 'C', '通知配置', '', 'sys.notice/lists', 0, 1],
-    [157, 156, 'A', '新增', '', 'sys.notice/add', 0, 0],
-    [158, 156, 'A', '编辑', '', 'sys.notice/edit', 0, 0],
-    [159, 156, 'A', '删除', '', 'sys.notice/delete', 0, 0],
-    [160, 156, 'A', '发送测试', '', 'sys.notice/sendTest', 0, 0],
-    [161, 104, 'C', '通知记录', '', 'sys.noticeLog/lists', 0, 1],
-];
-$insMenu = $pdo->prepare('INSERT INTO `admin_menu` (`id`,`pid`,`type`,`name`,`icon`,`url`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,?,NOW(),NOW())');
-$hasMenu = $pdo->prepare('SELECT COUNT(*) FROM `admin_menu` WHERE `id` = ?');
-$hasUrl  = $pdo->prepare('SELECT COUNT(*) FROM `admin_menu` WHERE `url` = ?');
-foreach ($menus as $m) {
-    $hasMenu->execute([$m[0]]);
-    $hasUrl->execute([$m[5]]);
-    if ((int) $hasMenu->fetchColumn() > 0 || (int) $hasUrl->fetchColumn() > 0) {
-        continue;
+// ---------- 7. 菜单与配置项按 schema.sql 对齐 ----------
+// schema.sql 是菜单与配置项的唯一数据源：每次部署把库里缺的补上。
+// 只补不改：已有的同名菜单不重排、已有配置项的 value 一律保留（各站配置值本来就不同）。
+$schemaFile = dirname(__DIR__) . '/database/schema.sql';
+
+/**
+ * 从 schema.sql 提取 seed 行（只处理单行单组的 INSERT）
+ *
+ * @return array<int, array<int, string|int>>
+ */
+function seedTuples(string $schemaFile, string $table, string $pattern): array
+{
+    if (!is_file($schemaFile)) {
+        return [];
     }
-    $insMenu->execute($m);
-    $log[] = '菜单 + ' . $m[3] . ' (' . $m[5] . ')';
+    $sql = (string) file_get_contents($schemaFile);
+    preg_match_all('/INSERT INTO `' . $table . '`[^V]*VALUES\s*' . $pattern . '/', $sql, $m);
+
+    return $m[1] ?? [];
+}
+
+// 菜单：id,pid,type,name,icon,url,sort,is_show。按 url 判重，父先于子（seed 里子 id 恒大于父）
+$menuTuples = seedTuples($schemaFile, 'admin_menu', "\((\d+),(\d+),'([^']*)','([^']*)','([^']*)','([^']*)',(\d+),(\d+),[^\n]*\);");
+if ($menuTuples) {
+    $rows = [];
+    foreach ($menuTuples as $t) {
+        $rows[] = [(int) $t[0], (int) $t[1], $t[2], $t[3], $t[4], $t[5], (int) $t[6], (int) $t[7]];
+    }
+    usort($rows, static fn ($a, $b) => $a[0] <=> $b[0]);
+
+    $existing = [];
+    foreach ($pdo->query('SELECT `id`,`url` FROM `admin_menu`') as $row) {
+        $existing[trim((string) $row['url'])] = (int) $row['id'];
+    }
+
+    $map   = [];
+    $ins   = $pdo->prepare('INSERT INTO `admin_menu` (`pid`,`type`,`name`,`icon`,`url`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,NOW(),NOW())');
+    $added = 0;
+    foreach ($rows as [$sid, $pid, $type, $name, $icon, $url, $sort, $show]) {
+        if (isset($existing[$url])) {
+            $map[$sid] = $existing[$url];
+            continue;
+        }
+        if (0 !== $pid && !isset($map[$pid])) {
+            continue;
+        }
+        $ins->execute([0 === $pid ? 0 : $map[$pid], $type, $name, $icon, $url, $sort, $show]);
+        $map[$sid]       = (int) $pdo->lastInsertId();
+        $existing[$url]  = $map[$sid];
+        ++$added;
+    }
+    $log[] = '菜单同步：新增 ' . $added . ' 条，其余已存在';
+}
+
+// 配置项：group,name,value,type,title。按 group+name 判重，value 只作为首次默认值
+$cfgTuples = seedTuples($schemaFile, 'sys_config', "\(\d+,'([a-zA-Z]+)','([a-z_]+)','((?:[^'\\\\]|\\\\.|'')*)','([a-z]+)','([^']*)',[^\n]*\);");
+if ($cfgTuples) {
+    $has  = $pdo->prepare('SELECT COUNT(*) FROM `sys_config` WHERE `group` = ? AND `name` = ?');
+    $ins  = $pdo->prepare('INSERT INTO `sys_config` (`group`,`name`,`value`,`type`,`title`,`create_time`,`update_time`) VALUES (?,?,?,?,?,NOW(),NOW())');
+    $added = 0;
+    foreach ($cfgTuples as $t) {
+        $has->execute([$t[0], $t[1]]);
+        if ((int) $has->fetchColumn() > 0) {
+            continue;
+        }
+        // schema.sql 里的转义还原成真实值：'' → '，\" → "，\' → '
+        $value = str_replace(["''", '\\"', "\\'"], ["'", '"', "'"], $t[2]);
+        $ins->execute([$t[0], $t[1], $value, $t[3], $t[4]]);
+        ++$added;
+    }
+    $log[] = '配置项同步：新增 ' . $added . ' 项，已有项的值保持不变';
 }
 
 echo $db . " 迁移完成\n  " . implode("\n  ", $log) . "\n";
