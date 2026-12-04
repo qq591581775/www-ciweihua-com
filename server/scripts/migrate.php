@@ -218,9 +218,18 @@ function seedTuples(string $schemaFile, string $table, string $pattern): array
         return [];
     }
     $sql = (string) file_get_contents($schemaFile);
-    preg_match_all('/INSERT INTO `' . $table . '`[^V]*VALUES\s*' . $pattern . '/', $sql, $m);
+    if (!preg_match_all('/INSERT INTO `' . $table . '`[^V]*VALUES\s*' . $pattern . '/', $sql, $m, PREG_SET_ORDER)) {
+        return [];
+    }
 
-    return $m[1] ?? [];
+    // 每行返回一组捕获值：$row[0]=第一个字段，$row[1]=第二个……不含整段匹配本身
+    return array_map(static fn (array $row): array => array_slice($row, 1), $m);
+}
+
+// 清理历史遗留的空菜单：早期脚本按单字符解析种子，插过一批 name/type/url 全空的行
+$badMenu = $pdo->exec("DELETE FROM `admin_menu` WHERE `name` = '' AND `icon` = '' AND `url` = ''");
+if ($badMenu) {
+    $log[] = '清理空菜单 ' . $badMenu . ' 条';
 }
 
 // 菜单：id,pid,type,name,icon,url,sort,is_show
