@@ -90,18 +90,40 @@ class CmsAgreementHttpTest extends HttpTestCase
     }
 
 
-    public function testArticleChannelIgnoresSlug(): void
+    /**
+     * 栏目别名不再只服务协议页：填了就原样入库，前台可据此拼栏目地址
+     * （导航站的 /sites/writing 就是这条路径）。留空才落 null。
+     */
+    public function testArticleChannelKeepsSlug(): void
     {
         $add = $this->post('/adminapi/cms.category/add', [
             'name'   => '产品栏目带别名',
             'type'   => CmsCategoryTypeEnum::PRODUCT->value,
-            'slug'   => 'should-not-store',
+            'slug'   => 'should-keep',
             'status' => 1,
         ]);
         $this->assertSuccess($add);
 
         $detail = $this->get('/adminapi/cms.category/detail', ['id' => $add['data']['id']]);
         $this->assertSuccess($detail);
-        $this->assertSame('', (string) ($detail['data']['slug'] ?? ''));
+        $this->assertSame('should-keep', (string) ($detail['data']['slug'] ?? ''));
+    }
+
+    /**
+     * 协议页别名仍然强制小写，历史行为不变
+     */
+    public function testAgreementSlugStillLowercased(): void
+    {
+        $add = $this->post('/adminapi/cms.category/add', [
+            'name'   => '隐私条款',
+            'type'   => CmsCategoryTypeEnum::AGREEMENT->value,
+            'slug'   => 'PrivacyPolicy',
+            'status' => 1,
+        ]);
+        $this->assertSuccess($add);
+
+        $detail = $this->get('/adminapi/cms.category/detail', ['id' => $add['data']['id']]);
+        $this->assertSuccess($detail);
+        $this->assertSame('privacypolicy', (string) ($detail['data']['slug'] ?? ''));
     }
 }
