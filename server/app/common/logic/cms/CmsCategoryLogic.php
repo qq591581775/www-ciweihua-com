@@ -31,7 +31,7 @@ class CmsCategoryLogic extends BaseLogic
     protected const LISTS_FIELDS = [
         'id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug',
         'seo_title', 'seo_keywords', 'seo_description',
-        'sort', 'status', 'is_nav', 'remark', 'create_time', 'update_time',
+        'sort', 'status', 'is_nav', 'page_limit', 'remark', 'create_time', 'update_time',
     ];
 
     /**

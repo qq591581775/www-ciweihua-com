@@ -130,7 +130,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function sceneAdd(): self
     {
-        return $this->only(['pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'is_nav', 'remark'])
+        return $this->only(['pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'is_nav', 'page_limit', 'remark'])
             ->append('link_url', $this->linkUrlRule())
             ->append('slug', $this->slugRule())
         ;
@@ -143,7 +143,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function sceneEdit(): self
     {
-        return $this->only(['id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'is_nav', 'remark'])
+        return $this->only(['id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'is_nav', 'page_limit', 'remark'])
             ->append('link_url', $this->linkUrlRule())
             ->append('slug', $this->slugRule())
         ;
