@@ -56,9 +56,9 @@ enum CmsCategoryTypeEnum: string
     public function desc(): string
     {
         return match ($this) {
-            self::NORMAL    => '普通栏目',
+            self::NORMAL    => '文章栏目',
             self::SINGLE    => '单页栏目',
-            self::EXTERNAL  => '外部链接',
+            self::EXTERNAL  => '连接栏目',
             self::PRODUCT   => '产品栏目',
             self::SERVICE   => '服务栏目',
             self::ACTIVITY  => '活动栏目',

@@ -63,8 +63,8 @@ class CmsCategoryValidate extends \app\BaseValidate
         'sort.egt'              => '排序值不正确',
         'status.require'        => '请选择栏目状态',
         'status.in'             => '栏目状态值错误',
-        'link_url.requireIf'      => '外部链接栏目须填写链接地址',
-        'link_url.max'          => '外部链接长度不能超过255',
+        'link_url.requireIf'      => '连接栏目须填写链接地址',
+        'link_url.max'          => '链接地址长度不能超过255',
         'slug.requireIf'        => '协议页面须填写访问别名',
         'slug.max'              => '协议别名长度不能超过64',
         'slug.alphaDash'        => '协议别名只能包含字母、数字、下划线和短横线',
@@ -255,7 +255,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     }
 
     /**
-     * 外部链接栏目必须填地址
+     * 连接栏目必须填地址
      *
      * 类型判据来自 CmsCategoryTypeEnum，不写死数字：枚举调整取值时这里跟着走。
      *
@@ -268,7 +268,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     {
         $isExternal = CmsCategoryTypeEnum::EXTERNAL->value === (string) ($data['type'] ?? '');
 
-        return $isExternal && '' === trim((string) $value) ? '外部链接栏目须填写链接地址' : true;
+        return $isExternal && '' === trim((string) $value) ? '连接栏目须填写链接地址' : true;
     }
 
     /**

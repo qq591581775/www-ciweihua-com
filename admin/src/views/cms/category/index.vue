@@ -166,15 +166,15 @@
                     prop="name"
                     show-overflow-tooltip
                 />
+                <el-table-column v-if="isColVisible('type')" label="类型" width="110" prop="type">
+                    <template #default="{ row }">
+                        <el-tag :type="tagType(row.type_color)" size="small">{{ row.type_desc }}</el-tag>
+                    </template>
+                </el-table-column>
                 <el-table-column v-if="isColVisible('icon')" label="图标" width="70" align="center">
                     <template #default="{ row }">
                         <span v-if="row.icon" class="text-lg">{{ row.icon }}</span>
                         <span v-else class="text-tx-placeholder">-</span>
-                    </template>
-                </el-table-column>
-                <el-table-column v-if="isColVisible('type')" label="类型" width="110" prop="type">
-                    <template #default="{ row }">
-                        <el-tag :type="tagType(row.type_color)" size="small">{{ row.type_desc }}</el-tag>
                     </template>
                 </el-table-column>
                 <el-table-column v-if="isColVisible('image')" label="图片" width="80" align="center">
@@ -190,31 +190,6 @@
                         <span v-else class="text-tx-placeholder">-</span>
                     </template>
                 </el-table-column>
-                <el-table-column v-if="isColVisible('sort')" label="排序" width="80" prop="sort" />
-                <el-table-column v-if="isColVisible('status')" label="状态" width="90">
-                    <template #default="{ row }">
-                        <!-- 关掉即从前台导航里消失，但文章仍挂在该栏目下，所以列表照常显示这一行 -->
-                        <el-switch
-                            v-model="row.status"
-                            :active-value="1"
-                            :inactive-value="0"
-                            v-perms="['cms.category/update']"
-                            @change="handleStatusChange(row)"
-                        />
-                    </template>
-                </el-table-column>
-                <el-table-column v-if="isColVisible('is_nav')" label="菜单" width="80" align="center">
-                    <template #default="{ row }">
-                        <!-- 行内直接切：控制该栏目是否出现在前台头部导航 -->
-                        <el-switch
-                            v-model="row.is_nav"
-                            :active-value="1"
-                            :inactive-value="0"
-                            v-perms="['cms.category/update']"
-                            @change="handleNavChange(row)"
-                        />
-                    </template>
-                </el-table-column>
                 <el-table-column v-if="isColVisible('visit')" label="访问" width="90" align="center">
                     <template #default="{ row }">
                         <!-- 后台直接跳该栏目在前台的页面，新窗口打开 -->
@@ -228,6 +203,31 @@
                             访问
                         </a>
                         <span v-else class="text-tx-placeholder">-</span>
+                    </template>
+                </el-table-column>
+                <el-table-column v-if="isColVisible('is_nav')" label="导航" width="80" align="center">
+                    <template #default="{ row }">
+                        <!-- 行内直接切：控制该栏目是否出现在前台头部导航 -->
+                        <el-switch
+                            v-model="row.is_nav"
+                            :active-value="1"
+                            :inactive-value="0"
+                            v-perms="['cms.category/update']"
+                            @change="handleNavChange(row)"
+                        />
+                    </template>
+                </el-table-column>
+                <el-table-column v-if="isColVisible('sort')" label="排序" width="80" prop="sort" />
+                <el-table-column v-if="isColVisible('status')" label="状态" width="90">
+                    <template #default="{ row }">
+                        <!-- 关掉即从前台导航里消失，但文章仍挂在该栏目下，所以列表照常显示这一行 -->
+                        <el-switch
+                            v-model="row.status"
+                            :active-value="1"
+                            :inactive-value="0"
+                            v-perms="['cms.category/update']"
+                            @change="handleStatusChange(row)"
+                        />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -317,13 +317,13 @@ const treeOptions = ref<any[]>([])
 const tableSize = ref<TableSize>('default')
 const columnOptions = ref([
     { key: 'name', label: '栏目名称', visible: true },
-    { key: 'icon', label: '图标', visible: true },
     { key: 'type', label: '类型', visible: true },
+    { key: 'icon', label: '图标', visible: true },
     { key: 'image', label: '图片', visible: true },
+    { key: 'visit', label: '访问', visible: true },
+    { key: 'is_nav', label: '导航', visible: true },
     { key: 'sort', label: '排序', visible: true },
     { key: 'status', label: '状态', visible: true },
-    { key: 'is_nav', label: '菜单', visible: true },
-    { key: 'visit', label: '访问', visible: true },
     { key: 'times', label: '创建时间 / 更新时间', visible: true }
 ])
 
