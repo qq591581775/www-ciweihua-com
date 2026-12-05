@@ -26,7 +26,7 @@ enum CmsCategoryTypeEnum: string
     case ACTIVITY   = 'activity';
     case CASE       = 'case';
     case AGREEMENT  = 'agreement';
-    // 导航/建站类站点的栏目类型：站点栏目、内容页面、视频栏目、链接栏目
+    // 导航/建站类站点的栏目类型：站点栏目、内容栏目、视频栏目、链接栏目
     case SITE       = 'site';
     case PAGE       = 'page';
     case VIDEO      = 'video';
@@ -61,9 +61,9 @@ enum CmsCategoryTypeEnum: string
             self::SERVICE   => '服务栏目',
             self::ACTIVITY  => '活动栏目',
             self::CASE      => '案例栏目',
-            self::AGREEMENT => '协议页面',
+            self::AGREEMENT => '协议栏目',
             self::SITE      => '站点栏目',
-            self::PAGE      => '内容页面',
+            self::PAGE      => '内容栏目',
             self::VIDEO     => '视频栏目',
             self::LINK      => '链接栏目',
         };

@@ -244,7 +244,7 @@ class CmsCategoryLogic extends BaseLogic
     }
 
     /**
-     * 协议页面（按别名取，前台无站点头尾的独立页，优先返回当前生效版本）
+     * 协议栏目（按别名取，前台无站点头尾的独立页，优先返回当前生效版本）
      *
      * @param string $slug
      * @return array

@@ -65,7 +65,7 @@ class CmsCategoryValidate extends \app\BaseValidate
         'status.in'             => '栏目状态值错误',
         'link_url.requireIf'      => '链接栏目须填写链接地址',
         'link_url.max'          => '链接地址长度不能超过255',
-        'slug.requireIf'        => '协议页面须填写访问别名',
+        'slug.requireIf'        => '协议栏目须填写访问别名',
         'slug.max'              => '协议别名长度不能超过64',
         'slug.alphaDash'        => '协议别名只能包含字母、数字、下划线和短横线',
         'slug.checkSlug'        => '协议别名已被占用',
@@ -222,7 +222,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     }
 
     /**
-     * 协议页面别名的规则串（add / edit 场景共用）
+     * 协议栏目别名的规则串（add / edit 场景共用）
      *
      * @return string
      */
@@ -232,7 +232,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     }
 
     /**
-     * 协议别名唯一：同一别名只能被一个协议页面占用
+     * 协议别名唯一：同一别名只能被一个协议栏目占用
      *
      * @param mixed $value
      * @param mixed $rule

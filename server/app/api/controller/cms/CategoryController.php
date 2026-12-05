@@ -30,7 +30,7 @@ class CategoryController extends BaseController
     }
 
     /**
-     * 协议页面（按别名取，前台用无头无尾的独立页渲染）
+     * 协议栏目（按别名取，前台用无头无尾的独立页渲染）
      */
     public function agreement()
     {

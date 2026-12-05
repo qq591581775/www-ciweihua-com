@@ -94,7 +94,7 @@
                         maxlength="64"
                     />
                     <div class="form-tips">
-                        栏目在 URL 里的那一段，如 sites / news；协议页前台地址为 /web/agreement/{别名}。只能包含字母、数字、下划线和短横线
+                        栏目在 URL 里的那一段，如 sites / news。只能包含字母、数字、下划线和短横线
                     </div>
                 </el-form-item>
                 <el-form-item
@@ -229,7 +229,7 @@ const rules = {
             validator: (_rule: any, value: string, callback: (error?: Error) => void) => {
                 if (!value) {
                     if (CmsCategoryTypeEnum.AGREEMENT === formData.type) {
-                        return callback(new Error('协议页面须填写访问别名'))
+                        return callback(new Error('协议栏目须填写访问别名'))
                     }
                     return callback()
                 }

@@ -45,8 +45,8 @@ class CmsFrontPathService
         $cid = (int) ($article['cid'] ?? 0);
         $cat = self::categories()[$cid] ?? null;
 
-        // 单页与协议在前台是 /{slug}，其余是「顶级栏目 + slug」，两套模板分开配
-        $key = $cat && in_array($cat['type'], ['page', 'agreement'], true) ? 'page' : 'article';
+        // 单页 / 协议 / 内容栏目在前台就是栏目自己的地址，其余是「顶级栏目 + slug」，两套模板分开配
+        $key = $cat && in_array($cat['type'], ['page', 'agreement', 'single'], true) ? 'page' : 'article';
         $tpl = (string) config('cms.front_path.' . $key);
         if ('' === $tpl) {
             return '';
