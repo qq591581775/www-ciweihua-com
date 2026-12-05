@@ -21,7 +21,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     /**
      * 单字段可更新列
      */
-    private const EDIT_COLUMNS = ['name', 'sort', 'status', 'remark'];
+    private const EDIT_COLUMNS = ['name', 'sort', 'status', 'is_nav', 'remark'];
 
     /**
      * 验证规则
@@ -43,6 +43,7 @@ class CmsCategoryValidate extends \app\BaseValidate
         'seo_keywords'  => 'max:255',
         'seo_description' => 'max:255',
         'remark'        => 'max:255',
+        'is_nav'        => 'in:0,1',
     ];
 
     /**
@@ -78,6 +79,7 @@ class CmsCategoryValidate extends \app\BaseValidate
         'update_field.require'  => '字段不能为空',
         'update_field.in'       => '非法字段',
         'update_value.require'  => '字段不能为空',
+        'is_nav.in'             => '是否显示在头部菜单取值错误',
     ];
 
     /**
@@ -128,7 +130,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function sceneAdd(): self
     {
-        return $this->only(['pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'remark'])
+        return $this->only(['pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'is_nav', 'remark'])
             ->append('link_url', $this->linkUrlRule())
             ->append('slug', $this->slugRule())
         ;
@@ -141,7 +143,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function sceneEdit(): self
     {
-        return $this->only(['id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'remark'])
+        return $this->only(['id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug', 'content', 'seo_title', 'seo_keywords', 'seo_description', 'sort', 'status', 'is_nav', 'remark'])
             ->append('link_url', $this->linkUrlRule())
             ->append('slug', $this->slugRule())
         ;
@@ -295,6 +297,9 @@ class CmsCategoryValidate extends \app\BaseValidate
             'status' => in_array((int) $value, CmsStatusEnum::values(), true)
                 ? true
                 : '栏目状态值错误',
+            'is_nav' => in_array((int) $value, [0, 1], true)
+                ? true
+                : '是否显示在头部菜单取值错误',
             'remark' => mb_strlen((string) $value) <= 255 ? true : '备注长度不能超过255',
             default => '非法字段',
         };

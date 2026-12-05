@@ -52,7 +52,7 @@ enum CmsCategoryTypeEnum: string
     {
         return match ($this) {
             self::NORMAL    => '普通栏目',
-            self::SINGLE    => '单页',
+            self::SINGLE    => '单页栏目',
             self::EXTERNAL  => '外部链接',
             self::PRODUCT   => '产品栏目',
             self::SERVICE   => '服务栏目',

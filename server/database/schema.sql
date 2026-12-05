@@ -180,6 +180,7 @@ CREATE TABLE `cms_category` (
   `remark` varchar(255) NOT NULL DEFAULT '' COMMENT '备注',
   `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
   `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态: [1=显示 0=隐藏]',
+  `is_nav` tinyint(1) NOT NULL DEFAULT '1' COMMENT '头部菜单显示:1-是;0-否',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE

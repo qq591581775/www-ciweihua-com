@@ -118,6 +118,11 @@
                         </el-radio>
                     </el-radio-group>
                 </el-form-item>
+                <el-form-item label="头部菜单" prop="is_nav">
+                    <!-- 只管导航：关掉后前台头部不出现这一项，栏目页本身照常能访问 -->
+                    <el-switch v-model="formData.is_nav" :active-value="1" :inactive-value="0" />
+                    <span class="ml-3 text-tx-secondary">关掉后不出现在前台头部菜单，页面仍可访问</span>
+                </el-form-item>
                 <el-form-item label="备注" prop="remark">
                     <el-input
                         v-model="formData.remark"
@@ -203,6 +208,7 @@ const formData = reactive<Record<string, any>>({
     seo_description: '',
     sort: 0,
     status: 1,
+    is_nav: 1,
     remark: ''
 })
 

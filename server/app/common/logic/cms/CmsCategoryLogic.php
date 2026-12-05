@@ -31,7 +31,7 @@ class CmsCategoryLogic extends BaseLogic
     protected const LISTS_FIELDS = [
         'id', 'pid', 'name', 'icon', 'type', 'image', 'description', 'link_url', 'slug',
         'seo_title', 'seo_keywords', 'seo_description',
-        'sort', 'status', 'remark', 'create_time', 'update_time',
+        'sort', 'status', 'is_nav', 'remark', 'create_time', 'update_time',
     ];
 
     /**
@@ -428,6 +428,8 @@ class CmsCategoryLogic extends BaseLogic
             'seo_description' => trim((string) ($params['seo_description'] ?? '')),
             'sort'            => (int) ($params['sort'] ?? 0),
             'status'          => (int) $params['status'],
+            // 是否进前台头部菜单：默认进，关掉只影响导航，不影响栏目页本身
+            'is_nav'          => (int) ($params['is_nav'] ?? 1),
             'remark'          => trim((string) ($params['remark'] ?? '')),
         ];
 

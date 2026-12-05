@@ -203,6 +203,18 @@
                         />
                     </template>
                 </el-table-column>
+                <el-table-column v-if="isColVisible('is_nav')" label="菜单" width="80" align="center">
+                    <template #default="{ row }">
+                        <!-- 行内直接切：控制该栏目是否出现在前台头部导航 -->
+                        <el-switch
+                            v-model="row.is_nav"
+                            :active-value="1"
+                            :inactive-value="0"
+                            v-perms="['cms.category/update']"
+                            @change="handleNavChange(row)"
+                        />
+                    </template>
+                </el-table-column>
                 <el-table-column v-if="isColVisible('visit')" label="访问" width="90" align="center">
                     <template #default="{ row }">
                         <!-- 后台直接跳该栏目在前台的页面，新窗口打开 -->
@@ -310,6 +322,7 @@ const columnOptions = ref([
     { key: 'image', label: '图片', visible: true },
     { key: 'sort', label: '排序', visible: true },
     { key: 'status', label: '状态', visible: true },
+    { key: 'is_nav', label: '菜单', visible: true },
     { key: 'visit', label: '访问', visible: true },
     { key: 'times', label: '创建时间 / 更新时间', visible: true }
 ])
@@ -410,6 +423,19 @@ const handleStatusChange = async (row: any) => {
         getStat()
     } catch {
         row.status = row.status === 1 ? 0 : 1
+    }
+}
+
+// 头部菜单开关：和状态开关一样逐字段改，失败回滚到原值
+const handleNavChange = async (row: any) => {
+    try {
+        await apiCmsCategoryUpdate({
+            id: row.id,
+            update_field: 'is_nav',
+            update_value: row.is_nav
+        })
+    } catch {
+        row.is_nav = row.is_nav === 1 ? 0 : 1
     }
 }
 
