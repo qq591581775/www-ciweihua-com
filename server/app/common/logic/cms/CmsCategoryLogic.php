@@ -13,6 +13,7 @@ use app\common\model\cms\CmsCategory;
 use app\common\model\cms\CmsContent;
 use app\common\logic\sys\SysFileLogic;
 use app\common\service\security\HtmlSanitizerService;
+use app\common\service\cms\CmsFrontPathService;
 use app\common\service\cms\SeoSnapshotService;
 
 /**
@@ -82,6 +83,7 @@ class CmsCategoryLogic extends BaseLogic
                     ->toArray(),
                 'children'
             );
+            self::withFrontPath($lists);
 
             return [
                 'lists' => $lists,
@@ -111,10 +113,29 @@ class CmsCategoryLogic extends BaseLogic
         }
         unset($row);
 
+        self::withFrontPath($lists);
+
         return [
             'lists' => linear_to_tree($lists, 'children'),
             'count' => count($hitIds),
         ];
+    }
+
+    /**
+     * 给栏目（含子栏目）补前台地址
+     *
+     * @param array $nodes
+     * @return void
+     */
+    private static function withFrontPath(array &$nodes): void
+    {
+        foreach ($nodes as &$node) {
+            $node['front_path'] = CmsFrontPathService::category($node);
+            if (!empty($node['children'])) {
+                self::withFrontPath($node['children']);
+            }
+        }
+        unset($node);
     }
 
     /**

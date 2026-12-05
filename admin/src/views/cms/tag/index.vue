@@ -124,7 +124,21 @@
                     prop="name"
                     sortable="custom"
                     show-overflow-tooltip
-                />
+                >
+                    <template #default="{ row }">
+                        <!-- 点标签名直接去前台这个标签的列表页 -->
+                        <a
+                            v-if="row.front_path"
+                            :href="row.front_path"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="user-sub-link"
+                        >
+                            {{ row.name }}
+                        </a>
+                        <span v-else>{{ row.name }}</span>
+                    </template>
+                </el-table-column>
                 <el-table-column
                     v-if="isColVisible('sort')"
                     label="排序"

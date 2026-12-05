@@ -18,6 +18,7 @@ use app\common\model\cms\CmsCategory;
 use app\common\model\cms\CmsComment;
 use app\common\logic\sys\SysFileLogic;
 use app\common\service\security\HtmlSanitizerService;
+use app\common\service\cms\CmsFrontPathService;
 use app\common\service\cms\SeoSnapshotService;
 
 /**
@@ -115,6 +116,8 @@ class CmsArticleLogic extends BaseLogic
             // 前台展示与后台列表都只看合计，分开展示会让人以为数据对不上
             $item['click_count']   = (int) $item['click_virtual'] + (int) $item['click_actual'];
             $item['comment_count'] = (int) ($commentCounts[$item['id']] ?? 0);
+            // 前台访问地址：模板没配就是空串，前端据此决定标题是否渲染成链接
+            $item['front_path']    = CmsFrontPathService::article($item);
         }
         unset($item);
 

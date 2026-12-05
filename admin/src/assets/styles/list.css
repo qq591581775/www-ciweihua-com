@@ -121,6 +121,26 @@
 .user-sub-cell-stack__main {
     color: var(--el-color-primary);
 }
+/* 同一栏并排放两件事（评论开关 + 条数），不上下换行 */
+.user-sub-cell-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    word-break: keep-all;
+}
+.user-sub-cell-row__num {
+    font-variant-numeric: tabular-nums;
+}
+/* 表格里指向前台的外链：看起来能点，但保持单元格文字大小 */
+.user-sub-link {
+    color: var(--el-color-primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+.user-sub-link:hover {
+    text-decoration: underline;
+}
 .user-sub-toolbar-left {
     gap: 8px;
 }

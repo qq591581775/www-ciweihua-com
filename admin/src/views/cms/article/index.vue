@@ -16,6 +16,14 @@
                     :inline="true"
                     label-width="100px"
                 >
+                    <el-form-item class="user-sub-search-item" label="ID">
+                        <el-input
+                            v-model="queryParams.id"
+                            placeholder="请输入文章ID"
+                            clearable
+                            @keyup.enter="resetPage"
+                        />
+                    </el-form-item>
                     <el-form-item class="user-sub-search-item" label="标题">
                         <el-input
                             v-model="queryParams.title"
@@ -56,14 +64,6 @@
                             />
                         </el-select>
                     </el-form-item>
-                    <el-form-item v-show="searchExpanded" class="user-sub-search-item" label="ID">
-                        <el-input
-                            v-model="queryParams.id"
-                            placeholder="请输入文章ID"
-                            clearable
-                            @keyup.enter="resetPage"
-                        />
-                    </el-form-item>
                     <el-form-item v-show="searchExpanded" class="user-sub-search-item" label="是否置顶">
                         <el-select v-model="queryParams.is_top" placeholder="全部" clearable>
                             <el-option
@@ -74,7 +74,7 @@
                             />
                         </el-select>
                     </el-form-item>
-                    <el-form-item v-show="searchExpanded" class="user-sub-search-item" label="是否推荐">
+                    <el-form-item v-show="searchExpanded" class="user-sub-search-item" label="是否加精">
                         <el-select v-model="queryParams.is_recommend" placeholder="全部" clearable>
                             <el-option
                                 v-for="item in yesNoOptions"
@@ -127,18 +127,6 @@
                         <template #icon><icon name="el-icon-Plus" /></template>
                         新增文章
                     </el-button>
-                    <el-button
-                        v-perms="['cms.seo/rebuild']"
-                        :loading="rebuildLoading"
-                        @click="handleRebuildSeo"
-                    >
-                        <template #icon><icon name="el-icon-Refresh" /></template>
-                        重建 SEO
-                    </el-button>
-
-
-
-
                 </div>
                 <div class="flex items-center space-x-2 shrink-0">
                     <el-tooltip content="刷新" placement="top">
@@ -219,13 +207,18 @@
                                 fit="cover"
                                 class="w-[40px] h-[28px] shrink-0 rounded"
                             />
-                            <span class="truncate">{{ row.title }}</span>
-                            <el-tag v-if="1 === Number(row.is_top)" type="danger" size="small" effect="plain">
-                                顶
-                            </el-tag>
-                            <el-tag v-if="1 === Number(row.is_recommend)" type="warning" size="small" effect="plain">
-                                荐
-                            </el-tag>
+                            <!-- 有前台地址就做成链接，新窗口打开；没配模板的站保持纯文本 -->
+                            <a
+                                v-if="row.front_path"
+                                :href="row.front_path"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="user-sub-link truncate"
+                                :title="row.title"
+                            >
+                                {{ row.title }}
+                            </a>
+                            <span v-else class="truncate">{{ row.title }}</span>
                         </div>
                     </template>
                 </el-table-column>
@@ -256,7 +249,7 @@
                         />
                     </template>
                 </el-table-column>
-                <el-table-column v-if="isColVisible('is_recommend')" label="推荐" width="70" align="center">
+                <el-table-column v-if="isColVisible('is_recommend')" label="加精" width="70" align="center">
                     <template #default="{ row }">
                         <el-switch
                             v-model="row.is_recommend"
@@ -268,26 +261,23 @@
                     </template>
                 </el-table-column>
                 <!-- 开关管「能不能评」，下面的数字是「已通过几条」：同一栏上下摆，免得为一个个开关多占一栏 -->
-                <el-table-column
-                    v-if="isColVisible('comment')"
-                    label="评论"
-                    width="100"
-                    class-name="user-sub-stack-col"
-                >
+                <el-table-column v-if="isColVisible('comment')" label="评论" width="120">
                     <template #default="{ row }">
-                        <div class="user-sub-cell-stack">
-                            <div>
-                                <el-switch
-                                    v-model="row.is_comment"
-                                    :active-value="1"
-                                    :inactive-value="0"
-                                    v-perms="['cms.article/update']"
-                                    @change="handleFieldChange(row, 'is_comment')"
-                                />
-                            </div>
-                            <div :class="row.comment_count > 0 ? 'text-tx-primary' : 'text-tx-placeholder'">
+                        <!-- 开关管「能不能评」，右边数字是「已通过几条」：并排一行，不换行 -->
+                        <div class="user-sub-cell-row">
+                            <el-switch
+                                v-model="row.is_comment"
+                                :active-value="1"
+                                :inactive-value="0"
+                                v-perms="['cms.article/update']"
+                                @change="handleFieldChange(row, 'is_comment')"
+                            />
+                            <span
+                                class="user-sub-cell-row__num"
+                                :class="row.comment_count > 0 ? 'text-tx-primary' : 'text-tx-placeholder'"
+                            >
                                 {{ row.comment_count }} 条
-                            </div>
+                            </span>
                         </div>
                     </template>
                 </el-table-column>
@@ -394,7 +384,6 @@ import {
     apiCmsArticleStat,
     apiCmsArticleUpdate
 } from '@/api/cms/article'
-import { apiCmsSeoRebuild } from '@/api/cms/agreement'
 import { apiCmsCategoryTree } from '@/api/cms/category'
 import { usePaging } from '@/hooks/usePaging'
 import feedback from '@/utils/feedback'
@@ -418,8 +407,8 @@ const columnOptions = ref([
     { key: 'category_name', label: '栏目', visible: true },
     { key: 'status', label: '状态', visible: true },
     { key: 'is_top', label: '置顶', visible: true },
-    { key: 'is_recommend', label: '推荐', visible: true },
-    { key: 'comment', label: '评论开关 / 条数', visible: true },
+    { key: 'is_recommend', label: '加精', visible: true },
+    { key: 'comment', label: '评论', visible: true },
     { key: 'click_count', label: '浏览', visible: true },
     { key: 'publish_time', label: '发布时间', visible: true },
     { key: 'times', label: '创建时间 / 更新时间', visible: true }
@@ -489,20 +478,6 @@ const queryParams = reactive({
     sort_field: 'id',
     sort_order: 'desc'
 })
-
-const rebuildLoading = ref(false)
-
-const handleRebuildSeo = async () => {
-    rebuildLoading.value = true
-    try {
-        const result = await apiCmsSeoRebuild()
-        feedback.msgSuccess(
-            `已重建：文章 ${result.articles}、单页 ${result.pages}、协议 ${result.agreements}、sitemap ${result.sitemap} 条`
-        )
-    } finally {
-        rebuildLoading.value = false
-    }
-}
 
 const { pager, getLists, resetPage, resetParams } = usePaging({
     fetchFun: apiCmsArticleLists,

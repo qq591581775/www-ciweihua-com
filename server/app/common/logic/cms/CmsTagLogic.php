@@ -9,6 +9,7 @@ use app\common\enum\cms\CmsStatusEnum;
 use app\common\exception\BusinessException;
 use app\common\model\cms\CmsTagMap;
 use app\common\model\cms\CmsTag;
+use app\common\service\cms\CmsFrontPathService;
 
 /**
  * 内容标签逻辑
@@ -56,6 +57,11 @@ class CmsTagLogic extends BaseLogic
             ->select()
             ->toArray()
         ;
+
+        foreach ($lists as &$item) {
+            $item['front_path'] = CmsFrontPathService::tag($item);
+        }
+        unset($item);
 
         return [
             'lists' => $lists,

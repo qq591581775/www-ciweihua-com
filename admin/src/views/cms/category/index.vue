@@ -45,14 +45,6 @@
                             />
                         </el-select>
                     </el-form-item>
-                    <el-form-item class="user-sub-search-item" label="备注">
-                        <el-input
-                            v-model="queryParams.remark"
-                            placeholder="请输入备注关键词"
-                            clearable
-                            @keyup.enter="applyFilter"
-                        />
-                    </el-form-item>
                     <el-form-item v-show="searchExpanded" class="user-sub-search-item" label="ID">
                         <el-input
                             v-model="queryParams.id"
@@ -174,7 +166,12 @@
                     prop="name"
                     show-overflow-tooltip
                 />
-                <el-table-column v-if="isColVisible('id')" label="ID" width="80" prop="id" />
+                <el-table-column v-if="isColVisible('icon')" label="图标" width="70" align="center">
+                    <template #default="{ row }">
+                        <span v-if="row.icon" class="text-lg">{{ row.icon }}</span>
+                        <span v-else class="text-tx-placeholder">-</span>
+                    </template>
+                </el-table-column>
                 <el-table-column v-if="isColVisible('type')" label="类型" width="110" prop="type">
                     <template #default="{ row }">
                         <el-tag :type="tagType(row.type_color)" size="small">{{ row.type_desc }}</el-tag>
@@ -193,15 +190,6 @@
                         <span v-else class="text-tx-placeholder">-</span>
                     </template>
                 </el-table-column>
-                <el-table-column
-                    v-if="isColVisible('link_url')"
-                    label="外部链接"
-                    min-width="180"
-                    prop="link_url"
-                    show-overflow-tooltip
-                >
-                    <template #default="{ row }">{{ row.link_url || '-' }}</template>
-                </el-table-column>
                 <el-table-column v-if="isColVisible('sort')" label="排序" width="80" prop="sort" />
                 <el-table-column v-if="isColVisible('status')" label="状态" width="90">
                     <template #default="{ row }">
@@ -215,14 +203,20 @@
                         />
                     </template>
                 </el-table-column>
-                <el-table-column
-                    v-if="isColVisible('remark')"
-                    label="备注"
-                    min-width="160"
-                    prop="remark"
-                    show-overflow-tooltip
-                >
-                    <template #default="{ row }">{{ row.remark || '-' }}</template>
+                <el-table-column v-if="isColVisible('visit')" label="访问" width="90" align="center">
+                    <template #default="{ row }">
+                        <!-- 后台直接跳该栏目在前台的页面，新窗口打开 -->
+                        <a
+                            v-if="row.front_path"
+                            :href="row.front_path"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="user-sub-link"
+                        >
+                            访问
+                        </a>
+                        <span v-else class="text-tx-placeholder">-</span>
+                    </template>
                 </el-table-column>
                 <el-table-column
                     v-if="isColVisible('times')"
@@ -311,13 +305,12 @@ const treeOptions = ref<any[]>([])
 const tableSize = ref<TableSize>('default')
 const columnOptions = ref([
     { key: 'name', label: '栏目名称', visible: true },
-    { key: 'id', label: 'ID', visible: true },
+    { key: 'icon', label: '图标', visible: true },
     { key: 'type', label: '类型', visible: true },
     { key: 'image', label: '图片', visible: true },
-    { key: 'link_url', label: '外部链接', visible: true },
     { key: 'sort', label: '排序', visible: true },
     { key: 'status', label: '状态', visible: true },
-    { key: 'remark', label: '备注', visible: true },
+    { key: 'visit', label: '访问', visible: true },
     { key: 'times', label: '创建时间 / 更新时间', visible: true }
 ])
 
@@ -367,7 +360,6 @@ const queryParams = reactive({
     name: '',
     type: '' as string,
     status: '' as string | number,
-    remark: '',
     sort_min: '',
     sort_max: '',
     create_time_start: '',
