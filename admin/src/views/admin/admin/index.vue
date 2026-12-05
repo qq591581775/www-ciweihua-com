@@ -166,7 +166,7 @@
                 <el-table-column
                     v-if="isColVisible('times')"
                     label="创建 / 更新时间"
-                    min-width="200"
+                    width="240"
                     class-name="user-sub-stack-col"
                 >
                     <template #header>

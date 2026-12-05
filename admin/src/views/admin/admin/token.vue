@@ -106,7 +106,7 @@
                 <el-table-column
                     v-if="isColVisible('times')"
                     label="最近活跃 / 过期时间"
-                    min-width="220"
+                    width="240"
                     class-name="user-sub-stack-col"
                 >
                     <template #header>

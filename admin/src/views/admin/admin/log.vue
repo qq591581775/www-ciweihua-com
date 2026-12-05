@@ -114,7 +114,7 @@
                 <el-table-column
                     v-if="isColVisible('ip_time')"
                     label="IP / 操作时间"
-                    min-width="220"
+                    width="240"
                     class-name="user-sub-stack-col"
                 >
                     <template #header>

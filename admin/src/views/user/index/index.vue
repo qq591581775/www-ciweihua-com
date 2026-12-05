@@ -277,7 +277,7 @@
                 <el-table-column
                     v-if="isColVisible('register')"
                     label="注册来源 / 注册时间"
-                    min-width="220"
+                    width="240"
                     class-name="user-sub-stack-col"
                     prop="create_time"
                     sortable="custom"
