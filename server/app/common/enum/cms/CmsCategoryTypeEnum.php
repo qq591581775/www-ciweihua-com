@@ -21,13 +21,12 @@ enum CmsCategoryTypeEnum: string
 
     case NORMAL     = 'normal';
     case SINGLE     = 'single';
-    case EXTERNAL   = 'external';
     case PRODUCT    = 'product';
     case SERVICE    = 'service';
     case ACTIVITY   = 'activity';
     case CASE       = 'case';
     case AGREEMENT  = 'agreement';
-    // 导航/建站类站点的栏目类型：站点条目、内容页面、视频教程、纯导航链接
+    // 导航/建站类站点的栏目类型：站点栏目、内容页面、视频栏目、链接栏目
     case SITE       = 'site';
     case PAGE       = 'page';
     case VIDEO      = 'video';
@@ -58,16 +57,15 @@ enum CmsCategoryTypeEnum: string
         return match ($this) {
             self::NORMAL    => '文章栏目',
             self::SINGLE    => '单页栏目',
-            self::EXTERNAL  => '连接栏目',
             self::PRODUCT   => '产品栏目',
             self::SERVICE   => '服务栏目',
             self::ACTIVITY  => '活动栏目',
             self::CASE      => '案例栏目',
             self::AGREEMENT => '协议页面',
-            self::SITE      => '站点条目',
+            self::SITE      => '站点栏目',
             self::PAGE      => '内容页面',
             self::VIDEO     => '视频栏目',
-            self::LINK      => '导航链接',
+            self::LINK      => '链接栏目',
         };
     }
 
@@ -81,7 +79,6 @@ enum CmsCategoryTypeEnum: string
         return match ($this) {
             self::NORMAL    => 'primary',
             self::SINGLE    => 'success',
-            self::EXTERNAL  => 'warning',
             self::PRODUCT   => 'warning',
             self::SERVICE   => 'info',
             self::ACTIVITY  => 'error',

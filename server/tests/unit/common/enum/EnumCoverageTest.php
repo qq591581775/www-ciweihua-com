@@ -236,13 +236,13 @@ class EnumCoverageTest extends TestCase
         self::assertTrue(CmsCategoryTypeEnum::ACTIVITY->isArticleChannel());
         self::assertTrue(CmsCategoryTypeEnum::CASE->isArticleChannel());
         self::assertFalse(CmsCategoryTypeEnum::SINGLE->isArticleChannel());
-        self::assertFalse(CmsCategoryTypeEnum::EXTERNAL->isArticleChannel());
+        self::assertFalse(CmsCategoryTypeEnum::LINK->isArticleChannel());
         self::assertFalse(CmsCategoryTypeEnum::AGREEMENT->isArticleChannel());
 
         self::assertTrue(CmsCategoryTypeEnum::SINGLE->hasOwnContent());
         self::assertTrue(CmsCategoryTypeEnum::AGREEMENT->hasOwnContent());
         self::assertFalse(CmsCategoryTypeEnum::NORMAL->hasOwnContent());
-        self::assertFalse(CmsCategoryTypeEnum::EXTERNAL->hasOwnContent());
+        self::assertFalse(CmsCategoryTypeEnum::LINK->hasOwnContent());
     }
 
     /**

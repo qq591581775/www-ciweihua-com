@@ -63,7 +63,7 @@ class CmsCategoryValidate extends \app\BaseValidate
         'sort.egt'              => '排序值不正确',
         'status.require'        => '请选择栏目状态',
         'status.in'             => '栏目状态值错误',
-        'link_url.requireIf'      => '连接栏目须填写链接地址',
+        'link_url.requireIf'      => '链接栏目须填写链接地址',
         'link_url.max'          => '链接地址长度不能超过255',
         'slug.requireIf'        => '协议页面须填写访问别名',
         'slug.max'              => '协议别名长度不能超过64',
@@ -209,7 +209,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     }
 
     /**
-     * 外链栏目的规则串（add / edit 场景共用）
+     * 链接栏目的规则串（add / edit 场景共用）
      *
      * requireIf 打头是必须的：think-validate 对空值只跑 require 系规则，
      * 光挂 checkLinkUrl 的话「外链没填地址」永远校验不到。取值判据来自枚举，不写死数字。
@@ -218,7 +218,7 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     private function linkUrlRule(): string
     {
-        return 'requireIf:type,' . CmsCategoryTypeEnum::EXTERNAL->value . '|checkLinkUrl';
+        return 'requireIf:type,' . CmsCategoryTypeEnum::LINK->value . '|checkLinkUrl';
     }
 
     /**
@@ -255,7 +255,7 @@ class CmsCategoryValidate extends \app\BaseValidate
     }
 
     /**
-     * 连接栏目必须填地址
+     * 链接栏目必须填地址
      *
      * 类型判据来自 CmsCategoryTypeEnum，不写死数字：枚举调整取值时这里跟着走。
      *
@@ -266,9 +266,9 @@ class CmsCategoryValidate extends \app\BaseValidate
      */
     public function checkLinkUrl(mixed $value = null, mixed $rule = null, array $data = []): bool|string
     {
-        $isExternal = CmsCategoryTypeEnum::EXTERNAL->value === (string) ($data['type'] ?? '');
+        $isLink = CmsCategoryTypeEnum::LINK->value === (string) ($data['type'] ?? '');
 
-        return $isExternal && '' === trim((string) $value) ? '连接栏目须填写链接地址' : true;
+        return $isLink && '' === trim((string) $value) ? '链接栏目须填写链接地址' : true;
     }
 
     /**

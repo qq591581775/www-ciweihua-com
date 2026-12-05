@@ -24,7 +24,6 @@ export enum ScreenEnum {
 export enum CmsCategoryTypeEnum {
     NORMAL = 'normal',
     SINGLE = 'single',
-    EXTERNAL = 'external',
     PRODUCT = 'product',
     SERVICE = 'service',
     ACTIVITY = 'activity',

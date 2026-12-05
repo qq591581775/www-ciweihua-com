@@ -54,7 +54,7 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item
-                    v-if="CmsCategoryTypeEnum.EXTERNAL === formData.type"
+                    v-if="CmsCategoryTypeEnum.LINK === formData.type"
                     label="链接地址"
                     prop="link_url"
                     required

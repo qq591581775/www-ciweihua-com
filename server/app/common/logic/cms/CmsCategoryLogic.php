@@ -434,9 +434,9 @@ class CmsCategoryLogic extends BaseLogic
             'remark'          => trim((string) ($params['remark'] ?? '')),
         ];
 
-        // 外链栏目的地址补协议，前台直接 window.open 才不会被当相对路径
+        // 链接栏目的地址补协议，前台直接 window.open 才不会被当相对路径
         if (
-            CmsCategoryTypeEnum::EXTERNAL->value === $type
+            CmsCategoryTypeEnum::LINK->value === $type
             && '' !== $data['link_url']
             && !preg_match('#^(https?://|mailto:|/)#i', $data['link_url'])
         ) {

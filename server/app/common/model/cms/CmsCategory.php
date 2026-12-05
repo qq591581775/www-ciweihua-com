@@ -10,7 +10,7 @@ use app\common\enum\cms\CmsStatusEnum;
 /**
  * 内容栏目模型
  *
- * 树形结构：pid=0 是顶级栏目。单页与外链也落在这张表，靠 type 区分点开之后的行为，
+ * 树形结构：pid=0 是顶级栏目。单页与链接栏目也落在这张表，靠 type 区分点开之后的行为，
  * 不再另建两张「单页表 / 友情链表」——它们缺的只是 content 与 link_url 两栏，
  * 拆成三张表反而让前台导航要合三次数据才能排一版菜单。
  *
@@ -18,7 +18,7 @@ use app\common\enum\cms\CmsStatusEnum;
  * @property int         $pid           上级栏目ID:0=顶级
  * @property string      $name          栏目名称
  * @property string      $icon          栏目图标(emoji 或图标名)
- * @property string      $type          栏目类型: normal/single/external/product/service/activity/case/agreement
+ * @property string      $type          栏目类型: normal/single/product/service/activity/case/agreement/site/page/video/link
  * @property string      $image         栏目图片
  * @property string      $description   栏目描述
  * @property string      $link_url      外部链接地址

@@ -58,25 +58,25 @@ class CmsCategoryLogicTest extends TestCase
         $this->assertSame('公司介绍正文', $cat->content);
     }
 
-    public function testAddExternalLinkCategory(): void
+    public function testAddLinkCategory(): void
     {
         $id = CmsCategoryLogic::add([
-            'name'     => '外链栏目',
-            'type'     => CmsCategoryTypeEnum::EXTERNAL->value,
+            'name'     => '链接栏目',
+            'type'     => CmsCategoryTypeEnum::LINK->value,
             'link_url' => 'https://example.com',
             'status'   => 1,
         ])['id'];
 
         $cat = CmsCategory::find($id);
-        $this->assertSame(CmsCategoryTypeEnum::EXTERNAL->value, (string) $cat->type);
+        $this->assertSame(CmsCategoryTypeEnum::LINK->value, (string) $cat->type);
         $this->assertSame('https://example.com', $cat->link_url);
     }
 
-    public function testAddExternalLinkPrependsProtocol(): void
+    public function testAddLinkPrependsProtocol(): void
     {
         $id = CmsCategoryLogic::add([
-            'name'     => '无协议外链',
-            'type'     => CmsCategoryTypeEnum::EXTERNAL->value,
+            'name'     => '无协议链接栏目',
+            'type'     => CmsCategoryTypeEnum::LINK->value,
             'link_url' => 'example.com/path',
             'status'   => 1,
         ])['id'];
