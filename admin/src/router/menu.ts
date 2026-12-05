@@ -1,66 +1,30 @@
 import { RouterView, type RouteRecordRaw } from 'vue-router'
 
 import { MenuEnum } from '@/enums/appEnums'
+import { getNormalPath } from '@/utils/util'
 
-import { LAYOUT } from './routes'
-
-// 匹配 views 根目录下的单页面、有子页面的业务域目录（admin / log / menu / role / token），
-// 以及三层业务域页面（user/index、order/index 等域/控制器结构）。
-// 再深的层级是共用组件，不参与菜单路由。
+// views 下参与菜单路由的三种文件位置：
+// 单页面 views/cms/article.vue、域目录页 views/admin/admin/index.vue、
+// 以及同一域内的兄弟页面（views/sys/config/index.vue 之外的平级 .vue 已由第二条覆盖）。
 const modules = import.meta.glob([
     '/src/views/*.vue',
     '/src/views/*/*.vue',
     '/src/views/*/*/*.vue'
 ])
 
-// 一级目录的路由路径与视图目录。菜单表不再存 paths/component，
-// 目录本身用菜单名称对应，子菜单按 url 的控制器名自动推导。
-const CATALOG_META: Record<string, { path: string; view: string }> = {
-    管理: { path: 'admin', view: 'admin' },
-    用户: { path: 'user', view: 'user' },
-    内容: { path: 'cms', view: 'cms' },
-    应用: { path: 'app', view: '' },
-    公众号: { path: 'wechat', view: '' },
-    小程序: { path: 'mini', view: '' },
-    APP: { path: 'app-client', view: '' },
-    网页端: { path: 'pc', view: '' },
-    移动端: { path: 'mobile', view: 'config' },
-    设置: { path: 'sys', view: 'sys' },
-    维护: { path: 'maint', view: 'maint' }
-}
-
-// 少数页面无法只靠 url 推导：同一权限被多个菜单复用，或控制器名与页面目录不一致。
-// key = `${url}|${name}`，只保留这些例外；新增页面优先按「控制器名/index」约定命名。
-const ROUTE_OVERRIDES: Record<string, { path?: string; component?: string }> = {
-    // 「管理」目录的页面路径统一带上目录段（/admin/admin/*），与「内容」目录的
-    // /admin/cms/* 同构：首段是终端，第二段是领域，第三段是页面。
-    'admin.admin/index|管理员列表': { path: 'admin/index' },
-    'admin.role/lists|角色管理': { path: 'admin/role' },
-    'admin.menu/lists|菜单管理': { path: 'admin/menu' },
-    'admin.log/lists|操作日志': { path: 'admin/log' },
-    'admin.token/lists|登录设备': { path: 'admin/token' },
-    'cms.category/lists|协议管理': { path: 'agreement', component: 'cms/agreement/index' },
-    'cms.category/lists|单页管理': { path: 'page', component: 'cms/page/index' },
-    'cms.tag/lists|自动内联': { path: 'inline', component: 'cms/inline/index' },
-    'sys.config/website|网页端配置': { path: 'config', component: 'sys/config/index' },
-    'sys.config/website|移动端': { path: 'mobile', component: 'sys/config/index' },
-    'maint.queue/lists|任务管理': { path: 'task', component: 'maint/task' },
-    'maint.queueLog/lists|执行日志': { path: 'log', component: 'maint/log' },
-    'sys.integration/options|集成中心': { path: 'index', component: 'sys/integration/index' },
-    'maint.system/info|系统信息': { path: 'info', component: 'maint/info' }
-}
-
-// 去掉路由末尾的 /index，如 group/index -> group
-export function normalizeMenuPath(paths = '') {
-    return String(paths).replace(/\/index$/, '')
-}
-
-/** 后端菜单数据（admin_menu 行）转换为前端路由前的形状 */
+/**
+ * 后端菜单数据（admin_menu 行）转换为前端路由前的形状。
+ *
+ * url 是页面路径，与 views 目录一一对应：`admin/admin/index` 就是
+ * `views/admin/admin/index.vue`，`cms/article` 就是 `views/cms/article.vue`；
+ * perms 是接口权限（如 `admin.admin/index`），只用于鉴权与按钮显隐。
+ */
 export interface AdminMenuRoute {
     id: number
     pid: number
     name: string
     url: string
+    perms: string
     icon: string
     type: string
     sort: string | number
@@ -68,29 +32,28 @@ export interface AdminMenuRoute {
     children?: AdminMenuRoute[]
 }
 
-// 从权限地址里取控制器末段：admin.log/lists -> log，user.index/lists -> index
-function controllerSegment(url = '') {
-    const controller = String(url).split('/')[0] || ''
-    return controller.split('.').pop() || ''
+// 终端前缀（本终端是 admin）：history 的 base 已经是 /admin/，
+// 菜单 url 存的是完整地址（/admin/admin/index），路由 path 不能再带这一段，
+// 否则浏览器会拼成 /admin/admin/admin/index。
+function terminalSegment() {
+    // 生产构建 base 是 /admin/；单测环境 base 为 /，回落到后台的终端名
+    const fromBase = String(import.meta.env.BASE_URL || '').replace(/^\/+|\/+$/g, '')
+    return fromBase || 'admin'
 }
 
-function overrideOf(route: AdminMenuRoute) {
-    return ROUTE_OVERRIDES[`${route.url}|${route.name}`] || {}
-}
-
-function menuPathOf(route: AdminMenuRoute) {
-    return overrideOf(route).path || controllerSegment(route.url) || `menu-${route.id}`
-}
-
-// 视图候选：先找「目录/控制器/index」，再找单页面「目录/控制器」
-function viewCandidates(parentView: string, route: AdminMenuRoute) {
-    const override = overrideOf(route)
-    if (override.component) {
-        return [override.component]
+// 页面路由路径：去掉终端前缀那一段，其余与菜单 url 一致
+function routePathOf(pageUrl: string) {
+    const url = String(pageUrl || '').replace(/^\/+/, '')
+    const terminal = terminalSegment()
+    if (url.startsWith(`${terminal}/`)) {
+        return url.slice(terminal.length + 1)
     }
-    const segment = controllerSegment(route.url) || `menu-${route.id}`
-    const base = parentView ? `${parentView}/${segment}` : segment
-    return [`${base}/index`, base]
+    return url
+}
+
+// 视图候选：页面文件优先，其次同名目录下的 index.vue
+function viewCandidates(pagePath: string) {
+    return [pagePath, `${pagePath}/index`]
 }
 
 function resolveRouteView(candidates: string[]) {
@@ -103,25 +66,33 @@ function resolveRouteView(candidates: string[]) {
     return null
 }
 
+function baseMeta(route: AdminMenuRoute) {
+    return {
+        id: route.id,
+        hidden: !route.is_show,
+        title: route.name,
+        perms: route.perms,
+        query: '',
+        icon: route.icon,
+        type: route.type,
+        sort: Number(route.sort) || 0
+    }
+}
+
 export function filterAsyncRoutes(
     routes: AdminMenuRoute[],
-    firstRoute = true,
-    parent: { path: string; view: string } = { path: '', view: '' }
+    firstRoute = true
 ): RouteRecordRaw[] {
     const records: RouteRecordRaw[] = []
     routes.forEach((route) => {
-        const routeRecord = createRouteRecord(route, firstRoute, parent)
+        const routeRecord = createRouteRecord(route, firstRoute)
         // 菜单里指向不存在的视图时直接丢掉这一条，而不是整棵路由构建失败。
         // 历史菜单数据里混进过已下线模块的页面，一旦抛错会让权限守卫把状态清掉。
         if (!routeRecord) {
             return
         }
-        if (route.children != null && route.children && route.children.length) {
-            const catalog = CATALOG_META[route.name]
-            const children = filterAsyncRoutes(route.children, false, {
-                path: menuPathOf(route),
-                view: catalog ? catalog.view : parent.view
-            })
+        if (route.children && route.children.length) {
+            const children = filterAsyncRoutes(route.children, false)
             if (!children.length && route.type === MenuEnum.CATALOGUE) {
                 return
             }
@@ -137,69 +108,73 @@ export function filterAsyncRoutes(
 // 创建一条路由记录
 export function createRouteRecord(
     route: AdminMenuRoute,
-    firstRoute: boolean,
-    parent: { path: string; view: string } = { path: '', view: '' }
+    firstRoute: boolean
 ): RouteRecordRaw | null {
-    let menuPath = ''
-    let view: RouteRecordRaw['component'] | null = null
+    // 目录和页面都在 url 里给了路径段：目录是单个段（cms、sys），页面是完整路径
+    // （cms/article、admin/admin/index）。页面用绝对路径，避免父目录再拼一段。
+    const segment = route.url || `menu-${route.id}`
 
     if (route.type === MenuEnum.CATALOGUE) {
-        const catalog = CATALOG_META[route.name]
-        menuPath = catalog ? catalog.path : `catalog-${route.id}`
-    } else {
-        menuPath = menuPathOf(route)
-        view = resolveRouteView(viewCandidates(parent.view, route))
-        if (!view) {
-            console.warn(
-                `[menu] 菜单「${route.name}」的权限地址 ${route.url} 未找到对应视图，已跳过`
-            )
-            return null
+        const catalogPath = firstRoute ? `/${segment}` : segment
+        const catalogRecord: Partial<RouteRecordRaw> = {
+            path: catalogPath,
+            name: Symbol(catalogPath),
+            // 布局统一由 INDEX_ROUTE 提供（见 permission.ts），目录只做一层 RouterView，
+            // 避免 firstRoute 目录自套 Layout 后与根布局叠成两层。
+            component: RouterView,
+            meta: baseMeta(route)
         }
+        // 没有子项的目录（如「移动端」）本身就是一个页面：把它当作容器，
+        // 页面挂到 `<目录>/index` 上并让目录路径重定向过去，这样既有侧边栏也不会空白。
+        if (!route.children || !route.children.length) {
+            const view = resolveRouteView(viewCandidates(`${segment}/index`))
+            // 空目录又找不到同名页面时，这个菜单点进去只会白屏（如残留的
+            // 「公众号」「小程序」「APP」），按无效菜单丢弃，和下面的页面分支保持一致。
+            if (!view) {
+                console.warn(`[menu] 目录「${route.name}」没有子项也没有页面 ${segment}/index，已跳过`)
+                return null
+            }
+            const pagePath = `/${routePathOf(`${segment}/index`)}`
+            catalogRecord.redirect = pagePath
+            catalogRecord.children = [
+                {
+                    path: pagePath,
+                    name: Symbol(pagePath),
+                    component: view,
+                    meta: { ...baseMeta(route), title: route.name, type: MenuEnum.MENU }
+                } as RouteRecordRaw
+            ]
+        }
+        return catalogRecord as RouteRecordRaw
     }
 
-    const routeRecord: Partial<RouteRecordRaw> = {
-        path: firstRoute ? `/${menuPath}` : menuPath,
-        name: Symbol(menuPath),
-        meta: {
-            id: route.id,
-            hidden: !route.is_show,
-            title: route.name,
-            perms: route.url,
-            query: '',
-            icon: route.icon,
-            type: route.type,
-            sort: Number(route.sort) || 0
-        }
+    if (route.type !== MenuEnum.MENU) {
+        return null
     }
-    switch (route.type) {
-        case MenuEnum.CATALOGUE:
-            routeRecord.component = firstRoute ? LAYOUT : RouterView
-            if (!route.children) {
-                // 没有子项的终端目录（如「移动端」）直接挂它自己的配置页，
-                // 否则只会渲染空 RouterView，点开是一片空白。
-                const catalogView = CATALOG_META[route.name]?.view
-                routeRecord.component = catalogView
-                    ? resolveRouteView([catalogView]) || RouterView
-                    : RouterView
-            }
-            break
-        case MenuEnum.MENU: {
-            // 一级菜单就是页面（如「主页」）时不再自套布局：布局统一由根记录 INDEX_ROUTE 提供，
-            // 本记录作为它的子路由挂载（见 permission.ts），否则父路由与空路径子路由同 path，
-            // matcher 会选中没有内容的父记录，进入 /admin/index 就是一片空白。
-            routeRecord.component = view as RouteRecordRaw['component']
-            break
-        }
-        default:
-            return null
+
+    const view = resolveRouteView(viewCandidates(segment))
+    if (!view) {
+        console.warn(`[menu] 菜单「${route.name}」的页面路径 ${route.url} 未找到对应视图，已跳过`)
+        return null
     }
-    return routeRecord as RouteRecordRaw
+
+    // 视图按完整路径找（views/admin/admin/index.vue），路由路径去掉终端前缀
+    const pagePath = `/${routePathOf(segment)}`
+    return {
+        // 一级菜单就是页面（如「主页」）时不再自套布局：布局统一由根记录 INDEX_ROUTE 提供，
+        // 本记录作为它的子路由挂载（见 permission.ts），否则父路由与空路径子路由同 path，
+        // matcher 会选中没有内容的父记录，进入 /admin/index 就是一片空白。
+        path: pagePath,
+        name: Symbol(pagePath),
+        component: view,
+        meta: baseMeta(route)
+    } as RouteRecordRaw
 }
 
-// 动态加载组件。component 是 views 下的相对路径（不含 .vue）：
-// 单页面写 website，目录页写 menu/index。
-export function loadRouteView(component: string) {
-    const exactKey = `/src/views/${component}.vue`
+// 动态加载组件。pagePath 是 views 下的相对路径（不含 .vue）：
+// 单页面写 cms/article，目录页写 admin/admin/index。
+export function loadRouteView(pagePath: string) {
+    const exactKey = `/src/views/${pagePath}.vue`
 
     // 只认精确路径。历史实现用 endsWith 做后缀回退，主页候选 index/index 会被
     // user/index/index.vue 命中，导致 /admin/index 渲染成用户列表；找不到时返回 null，
@@ -224,4 +199,21 @@ export function findFirstValidRoute(routes: RouteRecordRaw[]): string | undefine
 
 function isExternalRoute(path: unknown) {
     return typeof path === 'string' && /^https?:\/\//.test(path)
+}
+
+/**
+ * 侧边栏菜单项地址：父级路径 + 子路由 path。
+ *
+ * 子路由若已是绝对路径（以 / 开头，如 /cms/article），必须直接用；
+ * 再拼父级目录会得到 cms/cms/article，点击后落到不存在的地址。
+ */
+export function resolveMenuPath(parentPath: string, path: string): string {
+    if (/^https?:\/\//.test(path)) {
+        return path
+    }
+    if (path.startsWith('/')) {
+        return getNormalPath(path)
+    }
+
+    return getNormalPath(`${parentPath}/${path}`)
 }

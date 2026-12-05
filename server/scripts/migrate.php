@@ -197,10 +197,18 @@ if (str_contains($schemaSqlText, 'CREATE TABLE `wx_account`')) {
     $log[] = 'wx_account / wx_token 已就绪';
 }
 
-// ---------- 6. 菜单地址改名 ----------
-$pdo->exec("UPDATE `admin_menu` SET `url` = REPLACE(`url`, 'maint.cronTask', 'maint.cron') WHERE `url` LIKE '%maint.cronTask%'");
-$pdo->exec("UPDATE `admin_menu` SET `url` = REPLACE(`url`, 'maint.queueTask', 'maint.queue') WHERE `url` LIKE '%maint.queueTask%'");
-$pdo->exec("UPDATE `admin_menu` SET `url` = 'maint.queueStat/push' WHERE `url` = 'maint.queue/push'");
+// ---------- 6. 菜单表结构：url 改存页面路径，接口权限拆到 perms ----------
+// 老库的 url 存的是接口地址（admin.menu/lists），新语义下 url 是页面路径、perms 才是接口，
+// 两者由第 7 段按 schema.sql 整表覆盖，这里只补列。
+if (tbl($pdo, $db, 'admin_menu') && !col($pdo, $db, 'admin_menu', 'perms')) {
+    $pdo->exec("ALTER TABLE `admin_menu` ADD COLUMN `perms` VARCHAR(100) NOT NULL DEFAULT '' COMMENT '接口权限: 域.控制器/动作，仅用于鉴权与按钮权限' AFTER `url`");
+    $log[] = 'admin_menu 增加 perms 列';
+}
+
+// 老名字残留一并纠正
+$pdo->exec("UPDATE `admin_menu` SET `perms` = REPLACE(`perms`, 'maint.cronTask', 'maint.cron') WHERE `perms` LIKE '%maint.cronTask%'");
+$pdo->exec("UPDATE `admin_menu` SET `perms` = REPLACE(`perms`, 'maint.queueTask', 'maint.queue') WHERE `perms` LIKE '%maint.queueTask%'");
+$pdo->exec("UPDATE `admin_menu` SET `perms` = 'maint.queueStat/push' WHERE `perms` = 'maint.queue/push'");
 
 // ---------- 7. 菜单与配置项按 schema.sql 对齐 ----------
 // schema.sql 是菜单与配置项的唯一数据源：每次部署把库里缺的补上。
@@ -230,13 +238,13 @@ function seedTuples(string $schemaFile, string $table, string $pattern): array
 // 各站菜单要完全一致，所以按 schema 里的 id 直接 upsert：id 相同、字段相同，
 // schema 里没有的多余菜单整条删掉（权限映射一并清理）。角色授权不在这里考虑，
 // 默认管理员是 id=1 的超管，不走菜单授权。
-$menuTuples = seedTuples($schemaFile, 'admin_menu', "\((\d+),(\d+),'([^']*)','([^']*)','([^']*)','([^']*)',(\d+),(\d+),[^\n]*\);");
+$menuTuples = seedTuples($schemaFile, 'admin_menu', "\((\d+),(\d+),'([^']*)','([^']*)','([^']*)','([^']*)','([^']*)',(\d+),(\d+),[^\n]*\);");
 if ($menuTuples) {
     $existIds = array_map('intval', $pdo->query('SELECT `id` FROM `admin_menu`')->fetchAll(PDO::FETCH_COLUMN));
     $existSet = array_flip($existIds);
 
-    $upd = $pdo->prepare('UPDATE `admin_menu` SET `pid`=?,`type`=?,`name`=?,`icon`=?,`url`=?,`sort`=?,`is_show`=?,`update_time`=NOW() WHERE `id`=?');
-    $ins = $pdo->prepare('INSERT INTO `admin_menu` (`id`,`pid`,`type`,`name`,`icon`,`url`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,?,NOW(),NOW())');
+    $upd = $pdo->prepare('UPDATE `admin_menu` SET `pid`=?,`type`=?,`name`=?,`icon`=?,`url`=?,`perms`=?,`sort`=?,`is_show`=?,`update_time`=NOW() WHERE `id`=?');
+    $ins = $pdo->prepare('INSERT INTO `admin_menu` (`id`,`pid`,`type`,`name`,`icon`,`url`,`perms`,`sort`,`is_show`,`create_time`,`update_time`) VALUES (?,?,?,?,?,?,?,?,?,NOW(),NOW())');
 
     $keepIds = [];
     $added   = 0;
@@ -247,15 +255,16 @@ if ($menuTuples) {
         $type = $t[2];
         $name = $t[3];
         $icon = $t[4];
-        $url  = $t[5];
-        $sort = (int) $t[6];
-        $show = (int) $t[7];
+        $url   = $t[5];
+        $perms = $t[6];
+        $sort  = (int) $t[7];
+        $show  = (int) $t[8];
         $keepIds[] = $id;
         if (isset($existSet[$id])) {
-            $upd->execute([$pid, $type, $name, $icon, $url, $sort, $show, $id]);
+            $upd->execute([$pid, $type, $name, $icon, $url, $perms, $sort, $show, $id]);
             ++$updated;
         } else {
-            $ins->execute([$id, $pid, $type, $name, $icon, $url, $sort, $show]);
+            $ins->execute([$id, $pid, $type, $name, $icon, $url, $perms, $sort, $show]);
             ++$added;
         }
     }

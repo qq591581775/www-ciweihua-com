@@ -27,6 +27,11 @@ enum CmsCategoryTypeEnum: string
     case ACTIVITY   = 'activity';
     case CASE       = 'case';
     case AGREEMENT  = 'agreement';
+    // 导航/建站类站点的栏目类型：站点条目、内容页面、视频教程、纯导航链接
+    case SITE       = 'site';
+    case PAGE       = 'page';
+    case VIDEO      = 'video';
+    case LINK       = 'link';
 
     /**
      * 归一为枚举
@@ -59,6 +64,10 @@ enum CmsCategoryTypeEnum: string
             self::ACTIVITY  => '活动栏目',
             self::CASE      => '案例栏目',
             self::AGREEMENT => '协议页面',
+            self::SITE      => '站点条目',
+            self::PAGE      => '内容页面',
+            self::VIDEO     => '视频栏目',
+            self::LINK      => '导航链接',
         };
     }
 
@@ -78,6 +87,10 @@ enum CmsCategoryTypeEnum: string
             self::ACTIVITY  => 'error',
             self::CASE      => 'success',
             self::AGREEMENT => 'info',
+            self::SITE      => 'primary',
+            self::PAGE      => 'success',
+            self::VIDEO     => 'warning',
+            self::LINK      => 'info',
         };
     }
 
@@ -88,7 +101,10 @@ enum CmsCategoryTypeEnum: string
      */
     public function isArticleChannel(): bool
     {
-        return in_array($this, [self::NORMAL, self::PRODUCT, self::SERVICE, self::ACTIVITY, self::CASE], true);
+        return in_array($this, [
+            self::NORMAL, self::PRODUCT, self::SERVICE, self::ACTIVITY, self::CASE,
+            self::SITE, self::PAGE, self::VIDEO,
+        ], true);
     }
 
     /**
@@ -98,7 +114,7 @@ enum CmsCategoryTypeEnum: string
      */
     public function hasOwnContent(): bool
     {
-        return in_array($this, [self::SINGLE, self::AGREEMENT], true);
+        return in_array($this, [self::SINGLE, self::AGREEMENT, self::PAGE], true);
     }
 
     /**

@@ -185,7 +185,7 @@ abstract class BaseController
     /**
      * 当前请求的纯控制器名（不含 Controller 后缀、不含层前缀、小写）.
      *
-     * 用于权限标识比对：admin_menu.url 存的是纯「控制器/动作」（如 user/lists），
+     * 用于权限标识比对：admin_menu.perms 存的是纯「控制器/动作」（如 user/lists），
      * 而 request()->controller() 在完整类名路由下返回带 Controller 后缀的类名
      * （如 SysController），需归一化为纯名（sys）。插件控制器返回规则串（如 index）。
      *
@@ -196,7 +196,7 @@ abstract class BaseController
     {
         $controller = (string) $request->controller();
         // 控制器可能是多级（user.index），也可能是单层（index）。
-        // 权限地址 url 存「域.控制器/动作」（如 user.index/lists），
+        // 权限标识 perms 存「域.控制器/动作」（如 user.index/lists），
         // 所以这里保留完整点分路径，只剥掉末尾的 Controller 后缀。
         $parts = explode('.', $controller);
         $last  = (string) array_pop($parts);

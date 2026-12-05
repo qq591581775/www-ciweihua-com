@@ -26,6 +26,7 @@ class AdminMenuValidate extends BaseValidate
         'icon'       => 'max:100',
         'sort'       => 'require|egt:0',
         'url'        => 'max:100',
+        'perms'      => 'max:100',
         'is_show'    => 'require|in:0,1',
     ];
 
@@ -44,7 +45,8 @@ class AdminMenuValidate extends BaseValidate
         'icon.max'           => '图标名称不能超过100个字符',
         'sort.require'       => '请填写排序',
         'sort.egt'           => '排序值需大于或等于0',
-        'url.max'            => '权限地址不能超过100个字符',
+        'url.max'            => '页面路径不能超过100个字符',
+        'perms.max'          => '接口权限不能超过100个字符',
         'is_show.require'    => '请选择状态',
         'is_show.in'         => '状态参数值错误',
     ];
@@ -57,7 +59,7 @@ class AdminMenuValidate extends BaseValidate
     public function sceneLists(): self
     {
         return $this->only([
-            'name', 'type', 'url', 'keyword',
+            'name', 'type', 'url', 'perms', 'keyword',
             'update_time_start', 'update_time_end', 'page_no', 'page_size',
         ])
             ->remove('name', 'require|length|checkUniqueName')

@@ -232,7 +232,7 @@ import feedback from '@/utils/feedback'
 
 import { COLUMN_STORE_KEY, SIZE_STORE_KEY } from '@/config/storageKeys'
 import useAppStore from '@/stores/modules/app'
-import EditPopup from './edit.vue'
+import EditPopup from './admin-edit.vue'
 
 // 表格区域全屏状态（list-toolbar 全屏按钮切换，作用于本页表格卡片）
 const appStore = useAppStore()

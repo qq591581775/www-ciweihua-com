@@ -16,7 +16,7 @@ import { clearAuthInfo } from './utils/auth'
 import { isExternal } from './utils/validate'
 
 // 动态添加路由-使用递归进行调整-（fix: 修复之前超过3级菜单导致使用keep-alive功能无效问题
-const addRoutesRecursively = (routes: any, parentPath = '') => {
+const addRoutesRecursively = (routes: any, parentName: any = INDEX_ROUTE_NAME) => {
     try {
         routes.forEach((route: any) => {
             // 如果路由是外部链接，则不添加
@@ -24,30 +24,17 @@ const addRoutesRecursively = (routes: any, parentPath = '') => {
                 return
             }
 
-            // 拼接父路由路径和当前路由路径
-            const fullPath = parentPath + route.path
-
-            // 创建路由对象，确保每个路由都有唯一的名称
+            // 菜单路由的 path 已是完整路径（admin/admin/index），直接按 name 挂到父记录下，
+            // 不再做 parentPath 字符串拼接——拼接会产生 //admin/admin/index 这类重复斜杠。
             const routerEntry = {
                 ...route,
-                path: fullPath,
-                name: route.name || fullPath.replace(/\//g, '_').replace('_', '') // 替换斜杠为下划线，生成唯一名称
+                name: route.name || route.path.replace(/\//g, '_')
             }
 
-            // 添加路由
-            if (!route.children) {
-                router.addRoute(INDEX_ROUTE_NAME, routerEntry)
-            } else {
-                router.addRoute(routerEntry)
-            }
+            router.addRoute(parentName, routerEntry)
 
-            // 递归处理子路由：path 为空的是父路由的索引页，已内嵌在父记录里，
-            // 再拼成 /xxx/ 会变成一条独立绝对路径，导致 /admin/index 只命中空布局。
-            if (route.children && route.children.length > 0) {
-                addRoutesRecursively(
-                    route.children.filter((child: any) => child.path !== ''),
-                    fullPath + '/'
-                )
+            if (route.children && route.children.length) {
+                addRoutesRecursively(route.children, routerEntry.name)
             }
         })
     } catch (e) {

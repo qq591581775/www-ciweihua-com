@@ -7,7 +7,6 @@ import { constantRoutes, INDEX_ROUTE_NAME } from './routes'
 // 动态菜单路由构造拆到 ./menu（模块片段），此处保留原有对外 API，
 // 让 permission / stores / views 等仍可从 '@/router' 引入，无需逐个改 import。
 export {
-    normalizeMenuPath,
     filterAsyncRoutes,
     createRouteRecord,
     loadRouteView,

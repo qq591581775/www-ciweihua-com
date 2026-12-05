@@ -158,7 +158,9 @@ class AdminTokenLogic extends BaseLogic
     public static function setToken($adminId, $terminal)
     {
         $terminal = TerminalEnum::normalize($terminal) ?? TerminalEnum::ADMIN->value;
-        $expireTime = datetime(time() + Config::get('site.admin_token.expire_duration'));
+        // 站点配置未初始化（CLI / 单元测试 / 新库首启）时给 7 天兜底，
+        // 否则过期时间会落成「现在」，刚签发的令牌立刻失效
+        $expireTime = datetime(time() + self::expireDuration());
 
         // 同一账号在同一终端允许多个会话并存：每次登录新发一条记录，不覆盖、不删除旧串，
         // 两个浏览器（或多台设备）登录同一账号时各持一枚 token，互不顶下线。
@@ -180,6 +182,16 @@ class AdminTokenLogic extends BaseLogic
     }
 
     /**
+     * 令牌有效期（秒），站点配置缺失时回落 7 天
+     *
+     * @return int
+     */
+    protected static function expireDuration(): int
+    {
+        return (int) Config::get('site.admin_token.expire_duration') ?: 604800;
+    }
+
+    /**
      * 延长 token 过期时间
      *
      * @param mixed $token
@@ -195,7 +207,7 @@ class AdminTokenLogic extends BaseLogic
             return false;
         }
         // 延长 token 过期时间
-        $adminSession->expire_time = datetime(time() + Config::get('site.admin_token.expire_duration'));
+        $adminSession->expire_time = datetime(time() + self::expireDuration());
         $adminSession->save();
 
         return (new AdminTokenCache())->setAdminInfo($adminSession->token);

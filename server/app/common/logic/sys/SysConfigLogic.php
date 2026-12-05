@@ -347,12 +347,12 @@ class SysConfigLogic extends BaseLogic
     public static function workbenchMenu(): array
     {
         return [
-            ['name' => '管理员列表', 'icon' => 'el-icon-User', 'url' => '/manage/admin'],
-            ['name' => '角色管理', 'icon' => 'el-icon-Female', 'url' => '/manage/role'],
-            ['name' => '菜单管理', 'icon' => 'el-icon-Operation', 'url' => '/manage/menu'],
-            ['name' => '登录设备', 'icon' => 'el-icon-Key', 'url' => '/manage/token'],
-            ['name' => '素材管理', 'icon' => 'el-icon-PictureRounded', 'url' => '/sys/file'],
-            ['name' => '系统设置', 'icon' => 'el-icon-InfoFilled', 'url' => '/sys/config'],
+            ['name' => '管理员列表', 'icon' => 'el-icon-User', 'url' => '/admin/admin/index'],
+            ['name' => '角色管理', 'icon' => 'el-icon-Female', 'url' => '/admin/admin/role'],
+            ['name' => '菜单管理', 'icon' => 'el-icon-Operation', 'url' => '/admin/admin/menu'],
+            ['name' => '登录设备', 'icon' => 'el-icon-Key', 'url' => '/admin/admin/token'],
+            ['name' => '素材管理', 'icon' => 'el-icon-PictureRounded', 'url' => '/admin/sys/file'],
+            ['name' => '系统设置', 'icon' => 'el-icon-InfoFilled', 'url' => '/admin/sys/config'],
         ];
     }
 

@@ -172,6 +172,8 @@ class UserValidate extends \app\BaseValidate
     public function checkUpdateValue(mixed $value = null, mixed $rule = null, array $data = []): bool|string
     {
         $value = is_array($value) ? ($value[0] ?? '') : $value;
+        // 校验的目标字段来自同一次提交的 update_field
+        $field = (string) ($data['update_field'] ?? '');
 
         return match ($field) {
             'status' => in_array((int) $value, [StatusEnum::ENABLED->value, StatusEnum::DISABLED->value], true)

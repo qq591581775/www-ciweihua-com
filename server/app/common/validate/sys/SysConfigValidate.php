@@ -51,6 +51,10 @@ class SysConfigValidate extends BaseValidate
         'beian_police'             => 'max:100',
         'beian_icp_link'           => 'max:255',
         'beian_copyright'          => 'max:255',
+        // 用户配置（user 场景）：只允许 0/1 开关、整数积分、普通图片路径
+        'user_avatar'              => 'max:255',
+        'coerce_mobile'            => 'in:0,1',
+        'gift_score'               => 'integer|egt:0',
     ];
 
     /**
@@ -92,6 +96,10 @@ class SysConfigValidate extends BaseValidate
         'beian_police.max'         => '公安备案号最长为100个字符',
         'beian_icp_link.max'       => '备案链接最长255个字符',
         'beian_copyright.max'      => '版权信息最长为255个字符',
+        'user_avatar.max'          => '默认头像路径最长255个字符',
+        'coerce_mobile.in'         => '强制绑定手机号只能是开启或关闭',
+        'gift_score.integer'       => '注册赠送积分必须为整数',
+        'gift_score.egt'           => '注册赠送积分不能小于0',
     ];
 
     /**

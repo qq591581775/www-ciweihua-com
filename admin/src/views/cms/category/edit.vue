@@ -82,10 +82,9 @@
                     />
                 </el-form-item>
                 <el-form-item
-                    v-if="CmsCategoryTypeEnum.AGREEMENT === formData.type"
                     label="访问别名"
                     prop="slug"
-                    required
+                    :required="CmsCategoryTypeEnum.AGREEMENT === formData.type"
                 >
                     <el-input
                         class="ls-input"
@@ -94,7 +93,9 @@
                         clearable
                         maxlength="64"
                     />
-                    <div class="form-tips">前台地址：/web/agreement/{别名}；只能包含字母、数字、下划线和短横线</div>
+                    <div class="form-tips">
+                        栏目在 URL 里的那一段，如 sites / news；协议页前台地址为 /web/agreement/{别名}。只能包含字母、数字、下划线和短横线
+                    </div>
                 </el-form-item>
                 <el-form-item
                     v-if="
@@ -226,8 +227,12 @@ const rules = {
     slug: [
         {
             validator: (_rule: any, value: string, callback: (error?: Error) => void) => {
-                if (CmsCategoryTypeEnum.AGREEMENT !== formData.type) return callback()
-                if (!value) return callback(new Error('协议页面须填写访问别名'))
+                if (!value) {
+                    if (CmsCategoryTypeEnum.AGREEMENT === formData.type) {
+                        return callback(new Error('协议页面须填写访问别名'))
+                    }
+                    return callback()
+                }
                 if (!/^[a-zA-Z0-9_-]+$/.test(value)) {
                     return callback(new Error('只能包含字母、数字、下划线和短横线'))
                 }
@@ -259,7 +264,6 @@ const handleSubmit = async () => {
     ) {
         delete payload.content
     }
-    if (CmsCategoryTypeEnum.AGREEMENT !== formData.type) delete payload.slug
     if (mode.value === 'edit') {
         await apiCmsCategoryEdit(payload)
     } else {

@@ -28,13 +28,14 @@ class AdminMenuLogic extends BaseLogic
             'update_time' => 'time',
         ]);
 
-        // 快捷关键词：匹配菜单名称或权限标识
+        // 快捷关键词：匹配菜单名称、页面路径或接口权限
         $keyword = trim((string) ($params['keyword'] ?? ''));
         if ('' !== $keyword) {
             $like   = '%' . $keyword . '%';
             $where[] = function ($q) use ($like) {
                 $q->where('name', 'like', $like)
                     ->whereOr('url', 'like', $like)
+                    ->whereOr('perms', 'like', $like)
                 ;
             };
         }
@@ -147,6 +148,7 @@ class AdminMenuLogic extends BaseLogic
             'icon'       => 0 === (int) $params['pid'] ? ($params['icon'] ?? '') : '',
             'sort'       => $params['sort'],
             'url'        => $params['url']    ?? '',
+            'perms'      => $params['perms']  ?? '',
             'is_show'    => $params['is_show'],
         ]);
     }
@@ -167,6 +169,7 @@ class AdminMenuLogic extends BaseLogic
             'icon'       => 0 === (int) $params['pid'] ? ($params['icon'] ?? '') : '',
             'sort'       => $params['sort'],
             'url'        => $params['url']    ?? '',
+            'perms'      => $params['perms']  ?? '',
             'is_show'    => $params['is_show'],
         ]);
     }
@@ -213,9 +216,10 @@ class AdminMenuLogic extends BaseLogic
      */
     public static function getAllAuth()
     {
+        // 权限标识统一取 perms（接口地址）；url 只表示页面路径，不参与鉴权
         return AdminMenu::distinct(true)
-            ->where('url', '<>', '')
-            ->column('url')
+            ->where('perms', '<>', '')
+            ->column('perms')
         ;
     }
 
@@ -234,17 +238,17 @@ class AdminMenuLogic extends BaseLogic
             ->column('menu_id')
         ;
 
-        $where[] = ['url', '<>', ''];
+        $where[] = ['perms', '<>', ''];
 
         $roleAuth = AdminMenu::distinct(true)
             ->where('id', 'in', $menuId)
             ->where($where)
-            ->column('url')
+            ->column('perms')
         ;
 
         $allAuth = AdminMenu::distinct(true)
             ->where($where)
-            ->column('url')
+            ->column('perms')
         ;
 
         $hasAllAuth = array_diff($allAuth, $roleAuth);
@@ -268,10 +272,10 @@ class AdminMenuLogic extends BaseLogic
 
         return AdminMenu::distinct(true)
             ->where([
-                ['url', '<>', ''],
+                ['perms', '<>', ''],
                 ['id', 'in', array_unique($menuId)],
             ])
-            ->column('url')
+            ->column('perms')
         ;
     }
 }

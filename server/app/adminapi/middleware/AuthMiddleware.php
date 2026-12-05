@@ -53,11 +53,12 @@ class AuthMiddleware
         $controller = strtolower(BaseController::controllerName($request));
         $actionUri  = $controller . '/' . strtolower((string) $request->action());
 
-        // 当前控制器对应的页面菜单（type=C）。一个控制器可能挂多个页面（如协议 / 单页共用
+        // 当前控制器对应的页面菜单（type=C）。权限标识取 perms（接口地址），
+        // url 已改为页面路径，不参与鉴权。一个控制器可能挂多个页面（如协议 / 单页共用
         // cms.category），只要还有可见页面，就不能因为另一个页面隐藏而整组拒绝。
         $pageMenus = AdminMenu::where('type', 'C')
-            ->whereLike('url', $controller . '/%')
-            ->field('url,is_show')
+            ->whereLike('perms', $controller . '/%')
+            ->field('perms,is_show')
             ->select()
             ->toArray();
 

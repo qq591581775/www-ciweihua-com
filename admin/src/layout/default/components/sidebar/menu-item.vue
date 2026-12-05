@@ -46,8 +46,8 @@
 <script lang="ts" setup>
 import type { RouteRecordRaw } from 'vue-router'
 
-import { getNormalPath, objectToQuery } from '@/utils/util'
-import { isExternal } from '@/utils/validate'
+import { resolveMenuPath } from '@/router/menu'
+import { objectToQuery } from '@/utils/util'
 
 interface Props {
     route: RouteRecordRaw
@@ -72,13 +72,7 @@ const routeMeta = computed(() => {
 // 目录节点索引：用菜单 id 保证唯一，避免嵌套目录路径相同时展开状态串连
 const subMenuIndex = computed(() => `menu-${props.route.meta?.id}`)
 
-const resolvePath = (path: string) => {
-    if (isExternal(path)) {
-        return path
-    }
-    const newPath = getNormalPath(`${props.routePath}/${path}`)
-    return newPath
-}
+const resolvePath = (path: string) => resolveMenuPath(props.routePath, path)
 const queryStr = computed<string>(() => {
     const query = props.route.meta?.query as string
     try {

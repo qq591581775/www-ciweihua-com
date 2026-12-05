@@ -412,6 +412,7 @@ class CmsCategoryLogic extends BaseLogic
         }
         $type = $typeEnum->value;
 
+        $slug = trim((string) ($params['slug'] ?? ''));
         $data = [
             'pid'             => (int) ($params['pid'] ?? 0),
             'name'            => trim((string) $params['name']),
@@ -421,8 +422,8 @@ class CmsCategoryLogic extends BaseLogic
             'description'     => trim((string) ($params['description'] ?? '')),
             'link_url'        => trim((string) ($params['link_url'] ?? '')),
             'slug'            => CmsCategoryTypeEnum::AGREEMENT->value === $type
-                ? strtolower(trim((string) ($params['slug'] ?? '')))
-                : null,
+                ? strtolower($slug)
+                : ('' !== $slug ? $slug : null),
             'seo_title'       => trim((string) ($params['seo_title'] ?? '')),
             'seo_keywords'    => trim((string) ($params['seo_keywords'] ?? '')),
             'seo_description' => trim((string) ($params['seo_description'] ?? '')),

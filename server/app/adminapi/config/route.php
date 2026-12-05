@@ -14,7 +14,7 @@ return [
         \app\adminapi\middleware\RequestLockMiddleware::class,
         // 登录校验：全 B 端只查 AdminTokenCache 一份，按 token 里的终端值反查终端并注入租户上下文
         \app\adminapi\middleware\LoginMiddleware::class,
-        // 权限校验：拿 controller()/action() 拼权限标识，与 admin_menu.url 比对
+        // 权限校验：拿 controller()/action() 拼权限标识，与 admin_menu.perms 比对
         \app\adminapi\middleware\AuthMiddleware::class,
         // 操作日志：仅写请求成功后记录；Log / Index 控制器跳过（前者防「看日志」也写日志，后者登录日志由登录逻辑内联记录）
         \app\adminapi\middleware\AdminLogMiddleware::class,
