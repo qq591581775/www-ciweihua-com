@@ -43,54 +43,36 @@ for (const file of sourceFiles.sort()) {
 
 const prerenderRoutes = [
   '/',
-  '/flowers/',
-  '/flowers/rose/',
-  '/flowers/eustoma/',
-  '/flowers/tulip/',
-  '/flowers/sunflower/',
-  '/flowers/hydrangea/',
-  '/flowers/lily/',
-  '/flowers/carnation/',
-  '/flowers/peony/',
-  '/flowers/ranunculus/',
-  '/flowers/baby-breath/',
-  '/flowers/daisy/',
-  '/flowers/eucalyptus/',
-  '/occasions/',
-  '/occasions/confession/',
-  '/occasions/birthday/',
-  '/occasions/visit/',
-  '/occasions/business/',
-  '/occasions/wedding/',
-  '/occasions/festival/',
-  '/festivals/',
-  '/festivals/valentine/',
-  '/festivals/mothers-day/',
-  '/festivals/graduation/',
-  '/festivals/qixi/',
-  '/festivals/teachers-day/',
-  '/festivals/spring-festival/',
-  '/lists/',
-  '/lists/first-bouquet/',
-  '/lists/desk-week/',
-  '/lists/visit-patient/',
-  '/lists/wedding-bouquet/',
-  '/guides/',
-  '/guides/keep-flowers-longer/',
-  '/guides/judge-freshness/',
-  '/guides/vase-and-water/',
-  '/guides/seasonal-calendar/',
-  '/guides/flower-grade/',
-  '/guides/rose-eustoma-tulip/',
-  '/guides/flower-etiquette/',
+  '/exchange/',
+  '/exchange/rose/',
+  '/exchange/eustoma/',
+  '/exchange/tulip/',
+  '/exchange/sunflower/',
+  '/exchange/hydrangea/',
+  '/exchange/lily/',
+  '/exchange/carnation/',
+  '/exchange/peony/',
+  '/exchange/ranunculus/',
+  '/exchange/baby-breath/',
+  '/exchange/daisy/',
+  '/exchange/eucalyptus/',
+  '/assets/',
+  '/orders/',
+  '/login/',
   '/about/',
-  '/contact/',
 ]
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   buildId: sourceHash.digest('hex').slice(0, 16),
   devtools: { enabled: false },
+
+  runtimeConfig: {
+    public: {
+      // 生产环境由同域 /api 提供；本地联调可设 NUXT_PUBLIC_API_BASE=http://127.0.0.1:8977/api
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api',
+    },
+  },
 
   modules: ['@nuxt/eslint'],
 
@@ -103,15 +85,15 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      title: '刺猬花｜鲜花的聚合平台',
+      title: '刺猬花交易所｜花材实时行情、K 线与撮合交易',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         {
           name: 'description',
           content:
-            '刺猬花是鲜花的聚合平台：汇总常见花材的花语、花期、参考价格与养护方法，按场景整理送花和买花的判断。',
+            '刺猬花交易所提供玫瑰、洋桔梗、郁金香等 12 个鲜切花品种的实时行情、K 线与五档盘口，支持限价与市价委托撮合，新账户赠送体验金。',
         },
-        { name: 'theme-color', content: '#f8f9f4' },
+        { name: 'theme-color', content: '#ffffff' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -128,7 +110,7 @@ export default defineNuxtConfig({
 
   nitro: {
     prerender: {
-      // 只生成规范 URL；关闭链接抓取，避免 /flowers 与 /flowers/ 重复写同一文件。
+      // 只生成规范 URL；关闭链接抓取，避免 /exchange 与 /exchange/ 重复写同一文件。
       crawlLinks: false,
       routes: prerenderRoutes,
     },

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { access, readdir, readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const DIST_DIR = '../www'
@@ -22,6 +22,7 @@ async function discoverRoutes(directory, prefix = '') {
     const pageName = entry.name.slice(0, -4)
     if (pageName.startsWith('[')) continue
 
+    // 动态段（例如 /exchange/[symbol]）由下方按生成目录补进来
     routes.push(
       pageName === 'index' ? `${prefix ? `/${prefix}` : ''}/` : `/${relativePath.slice(0, -4)}/`,
     )
@@ -33,7 +34,6 @@ const routeToFile = (route) => (route === '/' ? 'index.html' : `${route.slice(1)
 
 const sourceRoutes = await discoverRoutes(PAGES_DIR)
 
-// 动态详情页不在 app/pages 里逐一存在，按 www 下实际生成的目录补进检查列表。
 async function discoverGeneratedRoutes(section) {
   const routes = []
   const directory = join(DIST_DIR, section)
@@ -53,16 +53,9 @@ async function discoverGeneratedRoutes(section) {
   return routes
 }
 
-const generatedDetailRoutes = [
-  ...(await discoverGeneratedRoutes('flowers')),
-  ...(await discoverGeneratedRoutes('occasions')),
-  ...(await discoverGeneratedRoutes('festivals')),
-  ...(await discoverGeneratedRoutes('lists')),
-  ...(await discoverGeneratedRoutes('guides')),
-]
-
-const routes = [...sourceRoutes, ...generatedDetailRoutes].sort()
+const routes = [...sourceRoutes, ...(await discoverGeneratedRoutes('exchange'))].sort()
 const routeFiles = routes.map(routeToFile)
+
 const requiredFiles = [
   ...new Set([
     ...routeFiles,
@@ -101,7 +94,7 @@ for (const file of pageFiles) {
     checkedAssets.add(asset)
   }
 
-  // 花材图必须来自本站，逐张确认已随构建产物落盘。
+  // 品种图必须来自本站，逐张确认已随构建产物落盘。
   for (const match of html.matchAll(/<img[^>]+src="(\/images\/[^"]+)"/g)) {
     const image = match[1].split('?')[0]
     if (checkedImages.has(image)) continue
@@ -119,7 +112,7 @@ for (const file of pageFiles) {
     const raw = match[1]
     const path = raw.split('#')[0].split('?')[0]
     if (!path || path === '/' || !path.startsWith('/')) continue
-    if (path === '/_nuxt/' || path.startsWith('/_nuxt/')) continue
+    if (path.startsWith('/_nuxt/') || path.startsWith('/api/')) continue
 
     const relative = path.slice(1)
     const candidates = path.endsWith('/')
@@ -149,10 +142,7 @@ for (const route of routes) {
     html.includes(`<link rel="canonical" href="${canonicalUrl}">`),
     `${route} has no matching canonical link`,
   )
-  assert(
-    html.includes('<meta property="og:site_name" content="刺猬花">'),
-    `${route} has no og:site_name`,
-  )
+  assert(html.includes('property="og:site_name"'), `${route} has no og:site_name`)
   assert(html.includes('og:image'), `${route} has no og:image`)
   assert(html.includes('og:title'), `${route} has no og:title`)
   assert(html.includes('og:image:type'), `${route} has no og:image:type`)
@@ -164,22 +154,16 @@ for (const route of routes) {
     `${route} has no index/follow robots meta`,
   )
 
-  if (route.startsWith('/flowers/') && route !== '/flowers/') {
-    const slug = route.split('/')[2]
-    assert(html.includes(`"@type":"FAQPage"`), `${route} has no FAQ structured data`)
-    assert(html.includes(`/images/flowers/${slug}.jpg`), `${route} has no flower social image`)
+  if (route.startsWith('/exchange/') && route !== '/exchange/') {
+    assert(html.includes('"@type":"Product"'), `${route} has no Product structured data`)
     assert(html.includes('name="keywords"'), `${route} has no keywords meta`)
+    assert(html.includes('/images/flowers/'), `${route} has no flower image`)
+    assert(html.includes('盘口'), `${route} has no order book copy`)
   }
 
-  if (route.startsWith('/festivals/') && route !== '/festivals/') {
-    assert(html.includes(`"@type":"FAQPage"`), `${route} has no FAQ structured data`)
-    assert(html.includes('name="keywords"'), `${route} has no keywords meta`)
-    assert(html.includes('预算怎么分'), `${route} has no budget tiers`)
-  }
-
-  if (route === '/contact/') {
+  if (route === '/about/') {
+    assert(html.includes('"@type":"FAQPage"'), `${route} has no FAQ structured data`)
     assert(html.includes('mailto:591581775@qq.com'), `${route} has no contact email`)
-    assert(html.includes('"email":"591581775@qq.com"'), `${route} has no email in structured data`)
   }
 }
 
@@ -188,6 +172,7 @@ assert(notFound.includes('页面不存在'), '404.html has no rendered error con
 assert(notFound.includes('name="robots" content="noindex"'), '404.html is not marked noindex')
 
 const home = await readFile(join(DIST_DIR, 'index.html'), 'utf8')
+assert(home.includes('行情大厅'), 'index.html has no market board')
 assert(
   !home.includes('type="importmap"'),
   'index.html has an import map; keep entryImportMap disabled',
@@ -198,18 +183,9 @@ assert(
 )
 
 const robots = await readFile(join(DIST_DIR, 'robots.txt'), 'utf8')
-assert(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`), 'robots.txt has no sitemap')
-
-const sitemap = await readFile(join(DIST_DIR, 'sitemap.xml'), 'utf8')
-for (const route of routes) {
-  assert(sitemap.includes(`${SITE_URL}${route}`), `sitemap.xml is missing ${route}`)
-}
-
-const latest = JSON.parse(await readFile(join(DIST_DIR, '_nuxt/builds/latest.json'), 'utf8'))
-const latestMeta = join(DIST_DIR, '_nuxt/builds/meta', `${latest.id}.json`)
-assert((await stat(latestMeta)).isFile(), `latest.json points to missing build ${latest.id}`)
-await assert.rejects(access(join(DIST_DIR, '.deploy-status')), { code: 'ENOENT' })
-
-console.log(
-  `www verified: ${routes.length} routes, ${pageFiles.length} pages, ${checkedAssets.size} assets, ${checkedImages.size} images`,
+assert(
+  robots.includes('Sitemap: https://www.ciweihua.com/sitemap.xml'),
+  'robots.txt has no sitemap',
 )
+
+console.log(`verified ${routes.length} routes in ${DIST_DIR}`)

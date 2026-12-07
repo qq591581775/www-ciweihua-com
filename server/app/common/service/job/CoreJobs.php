@@ -6,6 +6,7 @@ namespace app\common\service\job;
 
 use app\common\logic\cms\CmsArticleLogic;
 use app\common\service\bot\BotManager;
+use app\common\service\exchange\MarketEngine;
 use app\common\service\maint\CronScheduler;
 use app\common\service\mail\MailService;
 use app\common\service\sms\SmsService;
@@ -93,6 +94,12 @@ final class CoreJobs
         JobRegistry::register('cron', 'cms:publish', static function (): string {
             return sprintf('发布到期文章 %d 篇', CmsArticleLogic::publishDue());
         }, '发布到期文章');
+
+        JobRegistry::register('cron', 'exchange:tick', static function (): string {
+            $result = MarketEngine::tickAll();
+
+            return sprintf('行情推进 %d 个品种', $result['markets']);
+        }, '鲜花交易所行情推进');
 
         JobRegistry::register('cron', 'demo:log', static function (array $params): string {
             return (string) ($params['message'] ?? '计划任务运行正常');

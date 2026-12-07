@@ -28,7 +28,16 @@ async function normalizeDirectory(directory) {
 }
 
 // www 同时承载后台产物与 PHP 入口，只清前台自己的产物
-const KEEP = new Set(['admin', 'index.php', 'router.php', 'static', 'uploads', '.well-known', '.deploy-status', '.gitignore'])
+const KEEP = new Set([
+  'admin',
+  'index.php',
+  'router.php',
+  'static',
+  'uploads',
+  '.well-known',
+  '.deploy-status',
+  '.gitignore',
+])
 await mkdir(DIST_DIR, { recursive: true })
 for (const entry of await readdir(DIST_DIR)) {
   if (KEEP.has(entry)) continue
