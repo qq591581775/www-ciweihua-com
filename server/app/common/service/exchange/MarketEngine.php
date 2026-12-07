@@ -56,8 +56,12 @@ class MarketEngine
      */
     public static function tickAll(): array
     {
-        $lockFile = runtime_path() . 'exchange_tick.lock';
-        $handle   = @fopen($lockFile, 'c');
+        // 多应用模式下 runtime_path() 指向 runtime/{应用}/，锁文件统一放在 runtime/ 根目录
+        $lockDir = rtrim(dirname(runtime_path()), '/') . '/';
+        if (!is_dir($lockDir)) {
+            @mkdir($lockDir, 0755, true);
+        }
+        $handle = @fopen($lockDir . 'exchange_tick.lock', 'c');
         if (false === $handle) {
             return ['markets' => 0, 'time' => time()];
         }
