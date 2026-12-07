@@ -121,6 +121,13 @@ class ExchangeService
         $sigma  = $vol > 0 ? $vol : 0.01;
         $last   = (float) Db::name('ex_market')->where('symbol', $symbol)->value('last_price');
 
+        // 用已有 K 线的平均成交量做基准，避免补齐的历史量柱比真实量柱小一个量级
+        $avgVolume = 0;
+        if ($existing) {
+            $avgVolume = (int) (array_sum(array_column($existing, 'volume')) / max(1, count($existing)));
+        }
+        $avgVolume = $avgVolume > 0 ? $avgVolume : 600;
+
         $firstTime  = $existing ? (int) $existing[0]['time'] : intdiv(time(), $step) * $step;
         $close      = $existing ? (float) $existing[0]['open'] : ($last > 0 ? $last : 1);
 
@@ -139,7 +146,7 @@ class ExchangeService
                 'high'   => round($high, 2),
                 'low'    => round($low, 2),
                 'close'  => round($close, 2),
-                'volume' => 120 + abs((int) (self::noise($symbol . $period . $time . 'v') * 400)),
+                'volume' => (int) round($avgVolume * (0.35 + abs(self::noise($symbol . $period . $time . 'v')) * 1.1)),
             ];
 
             $close = $open;
